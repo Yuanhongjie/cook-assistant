@@ -1,4 +1,4 @@
-package com.data.trans.common.result;
+package com.assistant.cook.common.result;
 
 /**
  * 通用错误码枚举。

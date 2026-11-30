@@ -1,4 +1,4 @@
-package com.data.trans;
+package com.assistant.cook;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

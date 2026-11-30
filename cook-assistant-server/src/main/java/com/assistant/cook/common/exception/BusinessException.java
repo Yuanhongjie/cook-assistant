@@ -1,6 +1,6 @@
-package com.data.trans.common.exception;
+package com.assistant.cook.common.exception;
 
-import com.data.trans.common.result.ErrorCode;
+import com.assistant.cook.common.result.ErrorCode;
 
 /**
  * 业务异常:service 层主动抛出以中断流程,

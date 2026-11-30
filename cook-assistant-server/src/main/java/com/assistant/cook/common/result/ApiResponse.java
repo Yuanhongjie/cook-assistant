@@ -1,4 +1,4 @@
-package com.data.trans.common.result;
+package com.assistant.cook.common.result;
 
 /**
  * 统一返回体:所有 REST 接口的出参均包装为本结构。

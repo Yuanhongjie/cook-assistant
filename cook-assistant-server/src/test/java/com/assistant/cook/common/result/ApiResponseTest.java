@@ -1,4 +1,4 @@
-package com.data.trans.common.result;
+package com.assistant.cook.common.result;
 
 import org.junit.jupiter.api.Test;
 

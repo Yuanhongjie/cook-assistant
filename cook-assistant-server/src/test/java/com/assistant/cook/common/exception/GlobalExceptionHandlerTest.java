@@ -1,7 +1,7 @@
-package com.data.trans.common.exception;
+package com.assistant.cook.common.exception;
 
-import com.data.trans.common.result.ApiResponse;
-import com.data.trans.common.result.CommonErrorCode;
+import com.assistant.cook.common.result.ApiResponse;
+import com.assistant.cook.common.result.CommonErrorCode;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.Test;

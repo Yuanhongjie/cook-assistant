@@ -10,7 +10,7 @@
     <relativePath/>
   </parent>
 
-  <groupId>com.data.trans</groupId>
+  <groupId>com.assistant.cook</groupId>
   <artifactId>cook-assistant-server</artifactId>
   <version>1.0-SNAPSHOT</version>
   <packaging>jar</packaging>

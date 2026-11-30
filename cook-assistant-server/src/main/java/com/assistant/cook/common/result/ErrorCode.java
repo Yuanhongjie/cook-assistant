@@ -1,4 +1,4 @@
-package com.data.trans.common.result;
+package com.assistant.cook.common.result;
 
 /**
  * 错误码统一接口:各模块的错误码枚举实现本接口,
