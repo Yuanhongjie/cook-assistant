@@ -1,0 +1,36 @@
+# ============================================================
+# 本仓库唯一的 .gitignore（统一管理所有忽略规则，不再使用子目录级 .gitignore）
+# ============================================================
+
+# macOS
+.DS_Store
+
+# IDE（IntelliJ IDEA / VS Code）
+.idea/
+.vscode/
+*.iws
+*.iml
+*.ipr
+
+# Java / Maven 构建产物（任意层级）
+target/
+build/
+.kotlin
+
+# Eclipse / NetBeans 脚手架遗留
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated
+.springBeans
+.sts4-cache
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# 后端运行日志（整个目录不入库；Logback 启动时会自动创建目录）
+cook-assistant-server/logs/
+AGENTS.md
