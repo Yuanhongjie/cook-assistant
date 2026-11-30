@@ -1,0 +1,22 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: cook-assistant-server
+
+logging:
+  charset:
+    file: UTF-8
+  # 日志文件输出到工程根目录下的 logs/,相对路径基于启动时的工作目录
+  file:
+    name: logs/cook-assistant-server.log
+  logback:
+    rollingpolicy:
+      # 单个日志文件最大 5MB,超过后滚动压缩为 .gz
+      file-name-pattern: logs/cook-assistant-server-%d{yyyy-MM-dd}.%i.log.gz
+      max-file-size: 5MB
+      # 最多保留 30 天
+      max-history: 30
+      # 所有归档日志总量上限 100MB,超出后从最旧的开始删除
+      total-size-cap: 10MB
