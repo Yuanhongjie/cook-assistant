@@ -7,10 +7,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 字典只读查询服务:按字典类型编码查询启用项整树。
- * 装配与边界语义见 docs/字典模块设计.md 第 7 节。
+ * 字典数据服务:按字典类型查询启用项整树。
+ * 类型解析委托 {@link DictTypeService},装配与边界语义见 docs/字典模块设计.md 第 7 节。
  */
-public interface DictService {
+public interface DictDataService {
 
     /**
      * 查询单个字典类型的启用项整树(严格语义)。

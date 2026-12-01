@@ -1,7 +1,8 @@
 package com.assistant.cook.controller.dict;
 
 import com.assistant.cook.common.result.ApiResponse;
-import com.assistant.cook.service.DictService;
+import com.assistant.cook.util.CodeUtils;
+import com.assistant.cook.service.DictDataService;
 import com.assistant.cook.dto.dict.DictDataRespDTO;
 import jakarta.validation.constraints.NotEmpty;
 import org.springframework.validation.annotation.Validated;
@@ -9,7 +10,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -21,10 +21,10 @@ import java.util.Map;
 @Validated
 public class DictController {
 
-    private final DictService dictService;
+    private final DictDataService dictDataService;
 
-    public DictController(DictService dictService) {
-        this.dictService = dictService;
+    public DictController(DictDataService dictDataService) {
+        this.dictDataService = dictDataService;
     }
 
     /**
@@ -34,7 +34,7 @@ public class DictController {
      */
     @GetMapping("/dict/data")
     public ApiResponse<List<DictDataRespDTO>> byType(@RequestParam("type") String type) {
-        return ApiResponse.ok(dictService.listByTypeCode(type));
+        return ApiResponse.ok(dictDataService.listByTypeCode(type));
     }
 
     /**
@@ -45,10 +45,6 @@ public class DictController {
     @GetMapping("/dict/data/batch")
     public ApiResponse<Map<String, List<DictDataRespDTO>>> batch(
             @RequestParam("types") @NotEmpty(message = "types 不能为空") String types) {
-        List<String> typeCodes = Arrays.stream(types.split(","))
-                .map(String::trim)
-                .filter(code -> !code.isEmpty())
-                .toList();
-        return ApiResponse.ok(dictService.listByTypeCodes(typeCodes));
+        return ApiResponse.ok(dictDataService.listByTypeCodes(CodeUtils.split(types)));
     }
 }

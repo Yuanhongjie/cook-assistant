@@ -20,12 +20,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 字典树装配服务测试(H2 内存库):
+ * 字典数据服务测试(H2 内存库):
  * 覆盖同层排序、单查严格与批量容错语义、停用子树隐藏、停用项过滤、
  * 成环脏数据剔除与批量入参归一化。
  */
 @SpringBootTest
-class DictServiceImplTest {
+class DictDataServiceImplTest {
 
     @Autowired
     private DictTypeMapper dictTypeMapper;
@@ -34,7 +34,7 @@ class DictServiceImplTest {
     private DictDataMapper dictDataMapper;
 
     @Autowired
-    private DictService dictService;
+    private DictDataService dictDataService;
 
     /** 插入一个字典类型,返回其 id */
     private Long insertType(String code, int status) {
@@ -67,7 +67,7 @@ class DictServiceImplTest {
         Long childA2 = insertData(typeId, rootA, "root_a_c2", "根A子2", 1, 1);
         insertData(typeId, 0, "root_b", "根B", 1, 1);
 
-        List<DictDataRespDTO> tree = dictService.listByTypeCode("svc_order");
+        List<DictDataRespDTO> tree = dictDataService.listByTypeCode("svc_order");
 
         // 根同层:sort 升序,根B(sort=1)在根A(sort=2)前
         assertEquals(2, tree.size());
@@ -85,7 +85,7 @@ class DictServiceImplTest {
     @Test
     void listByTypeCodeShouldThrow70001WhenTypeMissing() {
         BusinessException ex = assertThrows(BusinessException.class,
-                () -> dictService.listByTypeCode("svc_missing"));
+                () -> dictDataService.listByTypeCode("svc_missing"));
         assertEquals(70001, ex.getCode());
     }
 
@@ -94,7 +94,7 @@ class DictServiceImplTest {
         insertType("svc_disabled_type", 0);
 
         BusinessException ex = assertThrows(BusinessException.class,
-                () -> dictService.listByTypeCode("svc_disabled_type"));
+                () -> dictDataService.listByTypeCode("svc_disabled_type"));
         assertEquals(70001, ex.getCode());
     }
 
@@ -106,7 +106,7 @@ class DictServiceImplTest {
         // 父停用、子启用:整棵子树不可见,子项不得提升为根
         insertData(typeId, deadRoot, "dead_child", "停用根的启用子项", 1, 1);
 
-        List<DictDataRespDTO> tree = dictService.listByTypeCode("svc_hide");
+        List<DictDataRespDTO> tree = dictDataService.listByTypeCode("svc_hide");
 
         assertEquals(1, tree.size());
         assertEquals("live_root", tree.get(0).code());
@@ -119,7 +119,7 @@ class DictServiceImplTest {
         insertData(typeId, 0, "on", "启用", 1, 1);
         insertData(typeId, 0, "off", "停用", 0, 0);
 
-        List<DictDataRespDTO> tree = dictService.listByTypeCode("svc_filter");
+        List<DictDataRespDTO> tree = dictDataService.listByTypeCode("svc_filter");
 
         assertEquals(1, tree.size());
         assertEquals("on", tree.get(0).code());
@@ -138,7 +138,7 @@ class DictServiceImplTest {
         bRow.setParentId(a);
         dictDataMapper.updateById(bRow);
 
-        List<DictDataRespDTO> tree = dictService.listByTypeCode("svc_cycle");
+        List<DictDataRespDTO> tree = dictDataService.listByTypeCode("svc_cycle");
 
         assertTrue(tree.isEmpty());
     }
@@ -149,7 +149,7 @@ class DictServiceImplTest {
         insertData(typeId, 0, "batch_root", "批量根", 1, 1);
 
         // 空段跳过、空格去除、重复编码去重;未知类型容错返回空列表而非抛错
-        Map<String, List<DictDataRespDTO>> result = dictService.listByTypeCodes(
+        Map<String, List<DictDataRespDTO>> result = dictDataService.listByTypeCodes(
                 Arrays.asList(" svc_batch ", "", "svc_none", "svc_batch"));
 
         assertEquals(2, result.size());

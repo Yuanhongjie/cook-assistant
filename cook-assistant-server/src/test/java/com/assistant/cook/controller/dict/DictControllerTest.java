@@ -2,7 +2,7 @@ package com.assistant.cook.controller.dict;
 
 import com.assistant.cook.common.exception.BusinessException;
 import com.assistant.cook.common.result.DictErrorCode;
-import com.assistant.cook.service.DictService;
+import com.assistant.cook.service.DictDataService;
 import com.assistant.cook.dto.dict.DictDataRespDTO;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -37,7 +37,7 @@ class DictControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private DictService dictService;
+    private DictDataService dictDataService;
 
     /** 构建一个叶子字典项节点 */
     private DictDataRespDTO leaf(long id, long parentId, String code, String name, int sort) {
@@ -48,7 +48,7 @@ class DictControllerTest {
     void byTypeShouldReturnTreeWithCodeZero() throws Exception {
         DictDataRespDTO root = leaf(501L, 0L, "g", "克", 1);
         root.children().add(leaf(502L, 501L, "kg", "千克", 1));
-        given(dictService.listByTypeCode("ingredient_unit")).willReturn(List.of(root));
+        given(dictDataService.listByTypeCode("ingredient_unit")).willReturn(List.of(root));
 
         mockMvc.perform(get("/dict/data").param("type", "ingredient_unit"))
                 .andExpect(status().isOk())
@@ -63,7 +63,7 @@ class DictControllerTest {
 
     @Test
     void byTypeShouldReturn70001WhenTypeNotFound() throws Exception {
-        given(dictService.listByTypeCode("not_exist"))
+        given(dictDataService.listByTypeCode("not_exist"))
                 .willThrow(new BusinessException(DictErrorCode.DICT_TYPE_NOT_FOUND));
 
         mockMvc.perform(get("/dict/data").param("type", "not_exist"))
@@ -79,7 +79,7 @@ class DictControllerTest {
         trees.put("recipe_category", List.of(leaf(101L, 0L, "home_cooking", "家常菜", 1)));
         trees.put("difficulty", List.of(leaf(301L, 0L, "easy", "简单", 1),
                 leaf(302L, 0L, "medium", "中等", 2), leaf(303L, 0L, "hard", "进阶", 3)));
-        given(dictService.listByTypeCodes(anyCollection())).willReturn(trees);
+        given(dictDataService.listByTypeCodes(anyCollection())).willReturn(trees);
 
         // 空段、空格由 controller 归一化后再传 service
         mockMvc.perform(get("/dict/data/batch").param("types", "recipe_category, difficulty ,"))
@@ -90,7 +90,7 @@ class DictControllerTest {
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<Collection<String>> captor = ArgumentCaptor.forClass(Collection.class);
-        verify(dictService).listByTypeCodes(captor.capture());
+        verify(dictDataService).listByTypeCodes(captor.capture());
         assertEquals(List.of("recipe_category", "difficulty"), List.copyOf(captor.getValue()));
     }
 
