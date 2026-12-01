@@ -41,3 +41,6 @@ AGENTS.md
 
 # superpowers 计划工作区(台账/评审包等过程产物,不入库)
 .superpowers/
+
+# docker compose 本机覆盖(macOS 本地联调用命名卷,不入库)
+docker-compose.override.yml
