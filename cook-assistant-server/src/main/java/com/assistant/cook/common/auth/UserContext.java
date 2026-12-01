@@ -29,7 +29,9 @@ public final class UserContext {
     }
 
     /**
-     * 取当前登录用户 id;无上下文时抛异常,视作编程错误而非业务错误。
+     * @description 取当前登录用户 id;无上下文抛异常,视作编程错误而非业务错误
+     * @return 当前登录用户 id
+     * @throws IllegalStateException 当前线程无登录上下文
      */
     public static long requireUserId() {
         LoginUser user = HOLDER.get();
@@ -39,7 +41,10 @@ public final class UserContext {
         return user.userId();
     }
 
-    /** 取当前激活角色 id,可能为 null */
+    /**
+     * @description 取当前激活角色 id
+     * @return 激活角色 id;未分配角色或无上下文时为 null
+     */
     public static Long currentActiveRoleId() {
         LoginUser user = HOLDER.get();
         return user == null ? null : user.activeRoleId();

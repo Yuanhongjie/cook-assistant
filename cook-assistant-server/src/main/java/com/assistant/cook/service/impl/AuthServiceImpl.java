@@ -2,12 +2,12 @@ package com.assistant.cook.service.impl;
 
 import com.assistant.cook.common.auth.JwtTokenProvider;
 import com.assistant.cook.common.exception.BusinessException;
-import com.assistant.cook.common.result.UserErrorCode;
+import com.assistant.cook.errorcode.UserErrorCode;
 import com.assistant.cook.common.wechat.WechatApiClient;
 import com.assistant.cook.common.wechat.WechatApiClient.WxSession;
 import com.assistant.cook.common.wechat.WechatProperties;
-import com.assistant.cook.dto.LoginResponse;
-import com.assistant.cook.dto.LoginResponse.RoleView;
+import com.assistant.cook.dto.user.login.LoginRespDTO;
+import com.assistant.cook.dto.user.login.LoginRespDTO.RoleView;
 import com.assistant.cook.service.AuthService;
 import com.assistant.cook.entity.RoleDO;
 import com.assistant.cook.entity.UserDO;
@@ -35,7 +35,7 @@ public class AuthServiceImpl implements AuthService {
 
     private static final Logger log = LoggerFactory.getLogger(AuthServiceImpl.class);
 
-    /** 新用户默认角色:普通用户,见 sql/v1/05-data-init-role.sql(id=1 user) */
+    /** 新用户默认角色:普通用户,初始数据固定 id=1 */
     private static final long DEFAULT_ROLE_ID = 1L;
 
     /** 微信注册用户的默认昵称,后续用户可在"我的"页自行修改 */
@@ -64,7 +64,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public LoginResponse loginByWechat(String code) {
+    public LoginRespDTO loginByWechat(String code) {
         if (wechatProperties.secret() == null || wechatProperties.secret().isBlank()) {
             throw new BusinessException(UserErrorCode.WECHAT_CONFIG_MISSING);
         }
@@ -77,7 +77,7 @@ public class AuthServiceImpl implements AuthService {
         Long activeRoleId = roles.isEmpty() ? null : roles.get(0).id();
         touchLastLoginTime(user.getId());
         String token = jwtTokenProvider.createToken(user.getId(), activeRoleId);
-        return new LoginResponse(token, user.getId(), user.getNickname(), user.getAvatarUrl(), activeRoleId, roles);
+        return new LoginRespDTO(token, user.getId(), user.getNickname(), user.getAvatarUrl(), activeRoleId, roles);
     }
 
     /**

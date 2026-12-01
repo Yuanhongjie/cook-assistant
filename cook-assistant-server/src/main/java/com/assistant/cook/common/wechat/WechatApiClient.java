@@ -1,7 +1,7 @@
 package com.assistant.cook.common.wechat;
 
 import com.assistant.cook.common.exception.BusinessException;
-import com.assistant.cook.common.result.UserErrorCode;
+import com.assistant.cook.errorcode.UserErrorCode;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -39,10 +39,9 @@ public class WechatApiClient {
     }
 
     /**
-     * code 换取用户身份。
-     *
+     * @description 调用微信 code2session,code 换取用户身份
      * @param code 小程序端 wx.login() 获得的临时凭证,5 分钟有效且一次性
-     * @return openid/unionid
+     * @return openid / unionid
      * @throws BusinessException code 无效(10002)、配置缺失(10001)或接口异常(10003)
      */
     public WxSession code2Session(String code) {

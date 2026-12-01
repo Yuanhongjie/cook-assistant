@@ -1,8 +1,8 @@
-package com.assistant.cook.controller;
+package com.assistant.cook.controller.user;
 
 import com.assistant.cook.common.result.ApiResponse;
-import com.assistant.cook.dto.LoginRequest;
-import com.assistant.cook.dto.LoginResponse;
+import com.assistant.cook.dto.user.login.LoginReqDTO;
+import com.assistant.cook.dto.user.login.LoginRespDTO;
 import com.assistant.cook.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,9 +23,12 @@ public class AuthController {
         this.authService = authService;
     }
 
-    /** 微信登录:小程序端 wx.login() 的 code 换 token 与用户信息 */
+    /**
+     * @description 微信登录:wx.login() 的 code 换 token 与用户信息
+     * @return data=token、用户信息与角色列表
+     */
     @PostMapping("/login")
-    public ApiResponse<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
+    public ApiResponse<LoginRespDTO> login(@Valid @RequestBody LoginReqDTO request) {
         return ApiResponse.ok(authService.loginByWechat(request.code()));
     }
 }

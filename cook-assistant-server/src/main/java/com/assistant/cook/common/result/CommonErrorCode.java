@@ -5,7 +5,8 @@ package com.assistant.cook.common.result;
  *
  * <p>约定:0 为成功;通用码沿用 HTTP 风格便于记忆;
  * 业务自定义码从 10000 起按模块分段(如用户 10xxx、菜谱 20xxx),
- * 各模块自行新增枚举实现 {@link ErrorCode} 即可,全局异常处理器无需改动。</p>
+ * 各模块错误码枚举统一放根包 errorcode/ 下,实现 {@link ErrorCode} 即可,
+ * 全局异常处理器无需改动。</p>
  */
 public enum CommonErrorCode implements ErrorCode {
 

@@ -33,10 +33,10 @@ public class JwtTokenProvider {
     }
 
     /**
-     * 签发 token。
-     *
+     * @description 签发 token,claims 携带 userId 与 activeRoleId
      * @param userId       用户 id
      * @param activeRoleId 当前激活角色 id,微信注册未分配角色时可传 null
+     * @return 签名后的 JWT 字符串
      */
     public String createToken(long userId, Long activeRoleId) {
         Date now = new Date();
@@ -50,7 +50,9 @@ public class JwtTokenProvider {
     }
 
     /**
-     * 解析并校验签名与有效期;token 非法、被篡改或过期时抛 {@link io.jsonwebtoken.JwtException} 子类。
+     * @description 解析并校验签名与有效期
+     * @return token 载荷 claims
+     * @throws io.jsonwebtoken.JwtException 子类:token 非法、被篡改或过期
      */
     public Claims parse(String token) {
         return Jwts.parser()

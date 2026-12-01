@@ -15,8 +15,8 @@ import java.util.List;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-    /** 无需登录的白名单:健康检查、登录接口、字典只读查询,以及临时验证接口(登录上线后移除 /test/db/** 与 /test/auth/token) */
-    private static final List<String> WHITELIST = List.of("/ping", "/auth/**", "/dict/**", "/test/db/**", "/test/auth/token");
+    /** 无需登录的白名单:登录接口与字典只读查询 */
+    private static final List<String> WHITELIST = List.of("/auth/**", "/dict/**");
 
     private final LoginInterceptor loginInterceptor;
 

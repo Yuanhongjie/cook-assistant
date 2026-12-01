@@ -28,27 +28,42 @@ public class ApiResponse<T> {
         this.data = data;
     }
 
-    /** 成功且不携带数据 */
+    /**
+     * @description 成功且不携带数据
+     * @return code=0,data=null 的统一返回体
+     */
     public static ApiResponse<Void> ok() {
         return ok(null);
     }
 
-    /** 成功并携带数据 */
+    /**
+     * @description 成功并携带数据
+     * @return code=0 的统一返回体,data=入参数据
+     */
     public static <T> ApiResponse<T> ok(T data) {
         return new ApiResponse<>(CommonErrorCode.SUCCESS.getCode(), CommonErrorCode.SUCCESS.getMessage(), data);
     }
 
-    /** 按错误码枚举返回失败 */
+    /**
+     * @description 按错误码枚举返回失败
+     * @return code/message 取枚举,data=null 的统一返回体
+     */
     public static <T> ApiResponse<T> fail(ErrorCode errorCode) {
         return new ApiResponse<>(errorCode.getCode(), errorCode.getMessage(), null);
     }
 
-    /** 按错误码枚举返回失败,但覆盖对外文案 */
+    /**
+     * @description 按错误码枚举返回失败,但覆盖对外文案
+     * @return code 取枚举、message 取入参,data=null 的统一返回体
+     */
     public static <T> ApiResponse<T> fail(ErrorCode errorCode, String message) {
         return new ApiResponse<>(errorCode.getCode(), message, null);
     }
 
-    /** 一次性业务码直接返回失败 */
+    /**
+     * @description 一次性业务码直接返回失败
+     * @return code/message 取入参,data=null 的统一返回体
+     */
     public static <T> ApiResponse<T> fail(int code, String message) {
         return new ApiResponse<>(code, message, null);
     }

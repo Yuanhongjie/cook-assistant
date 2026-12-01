@@ -15,10 +15,9 @@ public final class CodeUtils {
     }
 
     /**
-     * 归一化编码集合:元素去空格、跳过空段、去重且保持顺序;null 入参返回空列表。
-     *
+     * @description 归一化编码集合;null 入参返回空列表
      * @param codes 编码集合,元素可为 null
-     * @return 归一化后的不可变列表
+     * @return 归一化后的不可变列表:去空格、跳过空段、去重且保持顺序
      */
     public static List<String> normalize(Collection<String> codes) {
         if (codes == null) {
@@ -33,11 +32,9 @@ public final class CodeUtils {
     }
 
     /**
-     * 按逗号拆分编码串并归一化(等价于 normalize 后的列表),null 入参返回空列表。
-     * 如 " a , b,,c,a " → [a, b, c]。
-     *
+     * @description 按逗号拆分编码串并归一化,如 " a , b,,c,a " → [a, b, c]
      * @param joined 逗号分隔的编码串
-     * @return 归一化后的不可变列表
+     * @return 归一化后的不可变列表;null 入参返回空列表
      */
     public static List<String> split(String joined) {
         if (joined == null) {

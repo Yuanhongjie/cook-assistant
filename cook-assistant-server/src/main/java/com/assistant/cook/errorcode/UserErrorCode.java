@@ -1,4 +1,6 @@
-package com.assistant.cook.common.result;
+package com.assistant.cook.errorcode;
+
+import com.assistant.cook.common.result.ErrorCode;
 
 /**
  * 用户模块错误码(10xxx 段,见 CommonErrorCode 的分段约定)。

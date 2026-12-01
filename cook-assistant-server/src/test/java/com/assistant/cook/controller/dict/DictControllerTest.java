@@ -1,7 +1,7 @@
 package com.assistant.cook.controller.dict;
 
 import com.assistant.cook.common.exception.BusinessException;
-import com.assistant.cook.common.result.DictErrorCode;
+import com.assistant.cook.errorcode.DictErrorCode;
 import com.assistant.cook.service.DictDataService;
 import com.assistant.cook.dto.dict.DictDataRespDTO;
 import org.junit.jupiter.api.Test;

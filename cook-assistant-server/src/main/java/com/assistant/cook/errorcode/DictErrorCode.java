@@ -1,4 +1,6 @@
-package com.assistant.cook.common.result;
+package com.assistant.cook.errorcode;
+
+import com.assistant.cook.common.result.ErrorCode;
 
 /**
  * 字典模块业务错误码枚举,分段 70000 ~ 70999。
