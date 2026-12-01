@@ -1,4 +1,4 @@
--- H2 适配版建表脚本:字段与 sql/v1/01-ddl-create-dict-table.sql 一致,
+-- H2 适配版建表脚本:字段与 sql/v1/07-ddl-create-dict-table.sql 一致,
 -- 方言差异:省略 UNSIGNED / 显示宽度 / ON UPDATE CURRENT_TIMESTAMP / ENGINE / CHARSET 子句
 CREATE TABLE IF NOT EXISTS dict_type (
   id          BIGINT       NOT NULL AUTO_INCREMENT,
