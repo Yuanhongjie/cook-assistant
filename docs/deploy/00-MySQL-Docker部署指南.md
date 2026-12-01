@@ -205,6 +205,7 @@ gunzip < /opt/mysql-backup/cook_assistant-2026-12-01.sql.gz \
 | --- | --- |
 | 启动报端口被占用 | `ss -lntp \| grep 23306` 找到占用进程;如需换端口,改 docker-compose.yml 的 `ports` 行后 `docker compose up -d` 重建 |
 | 改了 compose 文件里的密码不生效 | 建库建账号只在数据目录首次初始化时执行。改密码请进库执行 `ALTER USER 'cook_app'@'%' IDENTIFIED BY '<新密码>'; FLUSH PRIVILEGES;`,再同步修改 docker-compose.yml |
+| JDBC / 图形工具连接失败或报 `No database selected` | 检查连接串是否少了 `/库名`。正确格式 `jdbc:mysql://host:23306/cook_assistant?参数`,`?` 前必须带 `/cook_assistant`;写成 `23306?cook_assistant` 时库名会被驱动当参数忽略,连接能建立但默认库为空(实测 Connector/J 8.4 `SELECT DATABASE()` 返回 null) |
 | 远程连不上 | 依次排查:安全组是否放行 23306 且来源 IP 正确 → `docker compose ps` 是否 healthy → 账号密码是否正确 → `docker compose logs mysql` 找报错 |
 | 写入 emoji 报错 | 服务端已强制 utf8mb4;检查客户端连接字符集(JDBC 用 `characterEncoding=utf8`,图形工具把连接编码设为 utf8mb4) |
 | 表名大小写问题 | Linux 下 MySQL 默认区分表名大小写(`lower_case_table_names=0`),建表规范本身要求全小写,保持一致即可;**不要**事后修改该参数(需重新初始化数据目录) |
