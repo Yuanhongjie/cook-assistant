@@ -1,5 +1,6 @@
 package com.assistant.cook.common.exception;
 
+import com.assistant.cook.common.auth.JwtTokenProvider;
 import com.assistant.cook.common.result.ApiResponse;
 import com.assistant.cook.common.result.CommonErrorCode;
 import jakarta.validation.Valid;
@@ -12,6 +13,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -32,6 +34,14 @@ class GlobalExceptionHandlerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private JwtTokenProvider jwtTokenProvider;
+
+    /** 拦截器已默认启用,测试请求统一携带合法 token 以通过鉴权 */
+    private MockHttpServletRequestBuilder withAuth(MockHttpServletRequestBuilder builder) {
+        return builder.header("Authorization", "Bearer " + jwtTokenProvider.createToken(1L, 2L));
+    }
 
     /** 仅测试用:提供能触发各类异常的端点,不进入生产代码 */
     @TestConfiguration
@@ -68,7 +78,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void businessExceptionShouldReturnItsCodeAndMessage() throws Exception {
-        mockMvc.perform(get("/test/business"))
+        mockMvc.perform(withAuth(get("/test/business")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(404))
                 .andExpect(jsonPath("$.message").value("菜谱不存在"))
@@ -77,7 +87,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void invalidBodyShouldReturnBadRequestWithFieldMessage() throws Exception {
-        mockMvc.perform(post("/test/echo")
+        mockMvc.perform(withAuth(post("/test/echo"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"\"}"))
                 .andExpect(status().isOk())
@@ -87,7 +97,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void malformedJsonShouldReturnBadRequest() throws Exception {
-        mockMvc.perform(post("/test/echo")
+        mockMvc.perform(withAuth(post("/test/echo"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("not-json"))
                 .andExpect(status().isOk())
@@ -97,7 +107,7 @@ class GlobalExceptionHandlerTest {
     @Test
     void missingParameterShouldReturnBadRequest() throws Exception {
         // name 为必填字段,传空对象时反序列化成功但 @NotBlank 校验失败
-        mockMvc.perform(post("/test/echo")
+        mockMvc.perform(withAuth(post("/test/echo"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isOk())
@@ -107,7 +117,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void unexpectedExceptionShouldReturnInternalServerError() throws Exception {
-        mockMvc.perform(get("/test/unknown"))
+        mockMvc.perform(withAuth(get("/test/unknown")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(500))
                 .andExpect(jsonPath("$.message").value("系统繁忙,请稍后重试"));
@@ -115,7 +125,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void unmappedPathShouldReturnNotFound() throws Exception {
-        mockMvc.perform(get("/test/no-such-path"))
+        mockMvc.perform(withAuth(get("/test/no-such-path")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(404))
                 .andExpect(jsonPath("$.message").value("资源不存在"));
@@ -131,7 +141,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void unsupportedContentTypeShouldReturnUnsupportedMediaType() throws Exception {
-        mockMvc.perform(post("/test/echo")
+        mockMvc.perform(withAuth(post("/test/echo"))
                         .contentType(MediaType.TEXT_PLAIN)
                         .content("name=张三"))
                 .andExpect(status().isOk())
