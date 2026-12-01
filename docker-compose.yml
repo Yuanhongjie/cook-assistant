@@ -1,0 +1,49 @@
+# ============================================================
+# 小厨助手 - MySQL 8.0 单容器部署
+# 用法:先复制 .env.example 为 .env 并填写密码,再执行 docker compose up -d
+# 字符集 / 排序规则与 docs/database/00-MySQL建表规范.md 保持一致
+# (utf8mb4 / utf8mb4_0900_ai_ci / InnoDB)
+# ============================================================
+
+name: cook-assistant
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: cook-assistant-mysql
+    restart: unless-stopped
+    ports:
+      # 宿主机端口默认 23306 -> 容器内 3306
+      # 上线时在云安全组仅对白名单 IP 放行该端口,禁止对公网裸开
+      - "${MYSQL_PORT:?请在 .env 中设置 MYSQL_PORT}:3306"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      # root 密码必填,不设置或为空时拒绝启动
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请在 .env 中设置 MYSQL_ROOT_PASSWORD}
+      # 首次初始化时自动创建业务库与业务账号(账号仅授予该库权限)
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-cook_assistant}
+      MYSQL_USER: ${MYSQL_APP_USER:-cook_app}
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:?请在 .env 中设置 MYSQL_APP_PASSWORD}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      # 数据持久化:named volume,升级镜像 / 重建容器不丢数据
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    # 给 InnoDB 刷盘留足优雅停机时间,避免 stop 被强杀
+    stop_grace_period: 30s
+    logging:
+      # 限制容器日志体积,防止长期运行撑满磁盘
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  mysql_data:
