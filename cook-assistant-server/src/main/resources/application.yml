@@ -5,10 +5,11 @@ spring:
   application:
     name: cook-assistant-server
   datasource:
-    # 远程开发库;本地默认值即真实密码,生产/CI 环境用 DB_USERNAME / DB_PASSWORD 环境变量覆盖
-    url: jdbc:mysql://47.93.209.128:23306/cook_assistant?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:root}
+    # 数据库连接信息(主机/端口/库名/用户名/密码)均不设默认值,启动时必须通过环境变量提供:
+    # DB_HOST / DB_PORT / DB_NAME / DB_USERNAME / DB_PASSWORD(IDEA 运行配置或 shell export)
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
 jwt:
@@ -18,9 +19,9 @@ jwt:
   expire-hours: 72
 
 wechat:
-  # 小程序 appid(公开信息,写默认值无风险);secret 从环境变量 WX_SECRET 读取,禁止写入仓库
-  appid: ${WX_APPID:wx2ed53aae51304773}
-  secret: ${WX_SECRET:}
+  # appid 与 secret 均从环境变量读取,不写默认值,真实值由本机/部署环境提供
+  appid: ${WX_APPID}
+  secret: ${WX_SECRET}
 
 logging:
   charset:
@@ -30,8 +31,8 @@ logging:
     name: logs/cook-assistant-server.log
   logback:
     rollingpolicy:
-      # 单个日志文件最大 5MB,超过后滚动压缩为 .gz
-      file-name-pattern: logs/cook-assistant-server-%d{yyyy-MM-dd}.%i.log.gz
+      # 单个日志文件最大 5MB,超过后直接切新文件,不做压缩
+      file-name-pattern: logs/cook-assistant-server-%d{yyyy-MM-dd}.%i.log
       max-file-size: 5MB
       # 最多保留 30 天
       max-history: 30
