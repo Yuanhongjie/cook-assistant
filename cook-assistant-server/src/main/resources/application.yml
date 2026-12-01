@@ -5,8 +5,8 @@ spring:
   application:
     name: cook-assistant-server
   datasource:
-    # 本地开发连接 Docker MySQL(docs/deploy/00-MySQL-Docker部署指南.md 第 3.7 节)
-    url: jdbc:mysql://127.0.0.1:23306/cook_assistant?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    # 开发环境连接服务器 MySQL(47.93.209.128:23306,docs/deploy/00-MySQL-Docker部署指南.md 第 3.7 节)
+    url: jdbc:mysql://47.93.209.128:23306/cook_assistant?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
     username: cook_app
     password: "cook@202612"
     driver-class-name: com.mysql.cj.jdbc.Driver
