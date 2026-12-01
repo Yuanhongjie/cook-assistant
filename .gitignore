@@ -34,3 +34,7 @@ build/
 # 后端运行日志（整个目录不入库；Logback 启动时会自动创建目录）
 cook-assistant-server/logs/
 AGENTS.md
+.dsh
+docs
+docker-compose.override.yml
+docker-compose.yml
