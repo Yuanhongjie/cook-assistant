@@ -8,26 +8,27 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 微信绑定表实体,对应 user_wechat 表;一个账户可绑多个微信。
+ * 字典类型表实体(dict_type):一类字典选项的元信息,如"食材单位"。
+ * 状态取值:0=停用,1=启用。
  */
-@TableName("user_wechat")
-public class UserWechat {
+@TableName("dict_type")
+public class DictTypeDO {
 
-    /** 主键 */
-    @TableId(type = IdType.AUTO)
+    /** 主键,数据库自增 */
+    @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
-    /** 用户 user.id(逻辑关联,无外键) */
-    private Long userId;
+    /** 类型编码,全局唯一,如 ingredient_unit */
+    private String code;
 
-    /** 微信应用 appid */
-    private String appid;
+    /** 类型名称,如"食材单位" */
+    private String name;
 
-    /** 微信 openid(按 appid 维度) */
-    private String openid;
+    /** 备注 */
+    private String remark;
 
-    /** 微信 unionid */
-    private String unionid;
+    /** 状态:0=停用,1=启用 */
+    private Integer status;
 
     /** 创建时间 */
     private LocalDateTime createTime;
@@ -47,36 +48,36 @@ public class UserWechat {
         this.id = id;
     }
 
-    public Long getUserId() {
-        return userId;
+    public String getCode() {
+        return code;
     }
 
-    public void setUserId(Long userId) {
-        this.userId = userId;
+    public void setCode(String code) {
+        this.code = code;
     }
 
-    public String getAppid() {
-        return appid;
+    public String getName() {
+        return name;
     }
 
-    public void setAppid(String appid) {
-        this.appid = appid;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    public String getOpenid() {
-        return openid;
+    public String getRemark() {
+        return remark;
     }
 
-    public void setOpenid(String openid) {
-        this.openid = openid;
+    public void setRemark(String remark) {
+        this.remark = remark;
     }
 
-    public String getUnionid() {
-        return unionid;
+    public Integer getStatus() {
+        return status;
     }
 
-    public void setUnionid(String unionid) {
-        this.unionid = unionid;
+    public void setStatus(Integer status) {
+        this.status = status;
     }
 
     public LocalDateTime getCreateTime() {

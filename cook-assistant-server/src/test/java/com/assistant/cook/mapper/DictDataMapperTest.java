@@ -1,8 +1,8 @@
-package com.assistant.cook.repository;
+package com.assistant.cook.mapper;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.assistant.cook.entity.DictData;
-import com.assistant.cook.entity.DictType;
+import com.assistant.cook.entity.DictDataDO;
+import com.assistant.cook.entity.DictTypeDO;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,13 +27,13 @@ class DictDataMapperTest {
 
     @Test
     void insertAndQueryByTypeShouldReturnItemsInSortOrder() {
-        DictType type = new DictType();
+        DictTypeDO type = new DictTypeDO();
         type.setCode("it_unit_test");
         type.setName("食材单位-测试");
         type.setStatus(1);
         dictTypeMapper.insert(type);
 
-        DictData spoon = new DictData();
+        DictDataDO spoon = new DictDataDO();
         spoon.setDictTypeId(type.getId());
         spoon.setParentId(0L);
         spoon.setCode("spoon");
@@ -42,7 +42,7 @@ class DictDataMapperTest {
         spoon.setStatus(1);
         dictDataMapper.insert(spoon);
 
-        DictData gram = new DictData();
+        DictDataDO gram = new DictDataDO();
         gram.setDictTypeId(type.getId());
         gram.setParentId(0L);
         gram.setCode("g");
@@ -51,11 +51,11 @@ class DictDataMapperTest {
         gram.setStatus(1);
         dictDataMapper.insert(gram);
 
-        List<DictData> items = dictDataMapper.selectList(new LambdaQueryWrapper<DictData>()
-                .eq(DictData::getDictTypeId, type.getId())
-                .eq(DictData::getStatus, 1)
-                .orderByAsc(DictData::getSort)
-                .orderByAsc(DictData::getId));
+        List<DictDataDO> items = dictDataMapper.selectList(new LambdaQueryWrapper<DictDataDO>()
+                .eq(DictDataDO::getDictTypeId, type.getId())
+                .eq(DictDataDO::getStatus, 1)
+                .orderByAsc(DictDataDO::getSort)
+                .orderByAsc(DictDataDO::getId));
 
         assertEquals(2, items.size());
         assertEquals("g", items.get(0).getCode());
@@ -64,13 +64,13 @@ class DictDataMapperTest {
 
     @Test
     void logicDeleteShouldHideRow() {
-        DictType type = new DictType();
+        DictTypeDO type = new DictTypeDO();
         type.setCode("it_ld_test");
         type.setName("逻辑删除-测试");
         type.setStatus(1);
         dictTypeMapper.insert(type);
 
-        DictData item = new DictData();
+        DictDataDO item = new DictDataDO();
         item.setDictTypeId(type.getId());
         item.setParentId(0L);
         item.setCode("pc");

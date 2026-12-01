@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
  * 用户-角色关联表实体,对应 user_role 表;解绑为物理删除,故无 is_deleted 字段。
  */
 @TableName("user_role")
-public class UserRole {
+public class UserRoleDO {
 
     /** 主键 */
     @TableId(type = IdType.AUTO)

@@ -1,6 +1,6 @@
-package com.assistant.cook.vo;
+package com.assistant.cook.dto.dict;
 
-import com.assistant.cook.entity.DictData;
+import com.assistant.cook.entity.DictDataDO;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,12 +16,12 @@ import java.util.List;
  * @param remark   备注
  * @param children 子节点列表,叶子节点为空列表
  */
-public record DictDataVO(Long id, String code, String name, Long parentId,
-                         Integer sort, String remark, List<DictDataVO> children) {
+public record DictDataRespDTO(Long id, String code, String name, Long parentId,
+                         Integer sort, String remark, List<DictDataRespDTO> children) {
 
     /** 由实体构建节点,children 初始化为可变空列表,供树装配挂载子级 */
-    public static DictDataVO from(DictData entity) {
-        return new DictDataVO(entity.getId(), entity.getCode(), entity.getName(),
+    public static DictDataRespDTO from(DictDataDO entity) {
+        return new DictDataRespDTO(entity.getId(), entity.getCode(), entity.getName(),
                 entity.getParentId(), entity.getSort(), entity.getRemark(), new ArrayList<>());
     }
 }

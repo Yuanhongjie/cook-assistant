@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
  * MyBatis-Plus 配置:分页插件与 mapper 扫描。
  */
 @Configuration
-@MapperScan("com.assistant.cook.repository")
+@MapperScan("com.assistant.cook.mapper")
 public class MybatisPlusConfig {
 
     @Bean

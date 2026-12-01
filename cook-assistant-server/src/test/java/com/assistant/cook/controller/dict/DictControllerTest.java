@@ -1,9 +1,9 @@
-package com.assistant.cook.controller;
+package com.assistant.cook.controller.dict;
 
 import com.assistant.cook.common.exception.BusinessException;
 import com.assistant.cook.common.result.DictErrorCode;
 import com.assistant.cook.service.DictService;
-import com.assistant.cook.vo.DictDataVO;
+import com.assistant.cook.dto.dict.DictDataRespDTO;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,13 +40,13 @@ class DictControllerTest {
     private DictService dictService;
 
     /** 构建一个叶子字典项节点 */
-    private DictDataVO leaf(long id, long parentId, String code, String name, int sort) {
-        return new DictDataVO(id, code, name, parentId, sort, null, new ArrayList<>());
+    private DictDataRespDTO leaf(long id, long parentId, String code, String name, int sort) {
+        return new DictDataRespDTO(id, code, name, parentId, sort, null, new ArrayList<>());
     }
 
     @Test
     void byTypeShouldReturnTreeWithCodeZero() throws Exception {
-        DictDataVO root = leaf(501L, 0L, "g", "克", 1);
+        DictDataRespDTO root = leaf(501L, 0L, "g", "克", 1);
         root.children().add(leaf(502L, 501L, "kg", "千克", 1));
         given(dictService.listByTypeCode("ingredient_unit")).willReturn(List.of(root));
 
@@ -75,7 +75,7 @@ class DictControllerTest {
 
     @Test
     void batchShouldNormalizeTypesAndReturnMapOfTrees() throws Exception {
-        Map<String, List<DictDataVO>> trees = new LinkedHashMap<>();
+        Map<String, List<DictDataRespDTO>> trees = new LinkedHashMap<>();
         trees.put("recipe_category", List.of(leaf(101L, 0L, "home_cooking", "家常菜", 1)));
         trees.put("difficulty", List.of(leaf(301L, 0L, "easy", "简单", 1),
                 leaf(302L, 0L, "medium", "中等", 2), leaf(303L, 0L, "hard", "进阶", 3)));

@@ -1,6 +1,6 @@
 package com.assistant.cook.service;
 
-import com.assistant.cook.vo.DictDataVO;
+import com.assistant.cook.dto.dict.DictDataRespDTO;
 
 import java.util.Collection;
 import java.util.List;
@@ -19,7 +19,7 @@ public interface DictService {
      * @return 根节点列表,children 嵌套;同层按 sort 升序、id 升序
      * @throws com.assistant.cook.common.exception.BusinessException 类型不存在或已停用时抛 70001
      */
-    List<DictDataVO> listByTypeCode(String typeCode);
+    List<DictDataRespDTO> listByTypeCode(String typeCode);
 
     /**
      * 批量查询多个字典类型的启用项整树(容错语义)。
@@ -29,5 +29,5 @@ public interface DictService {
      * @param typeCodes 字典类型编码集合
      * @return key=类型编码(保持去重后顺序),value=该类型整树
      */
-    Map<String, List<DictDataVO>> listByTypeCodes(Collection<String> typeCodes);
+    Map<String, List<DictDataRespDTO>> listByTypeCodes(Collection<String> typeCodes);
 }

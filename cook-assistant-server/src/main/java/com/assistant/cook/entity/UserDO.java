@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
  * 用户表实体,对应 user 表。
  */
 @TableName("user")
-public class User {
+public class UserDO {
 
     /** 主键 */
     @TableId(type = IdType.AUTO)

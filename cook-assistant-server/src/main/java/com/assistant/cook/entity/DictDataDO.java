@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
  * 父级约定:parent_id=0 为根节点;状态取值:0=停用,1=启用。
  */
 @TableName("dict_data")
-public class DictData {
+public class DictDataDO {
 
     /** 主键,数据库自增 */
     @TableId(value = "id", type = IdType.AUTO)

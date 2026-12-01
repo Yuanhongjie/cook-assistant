@@ -8,27 +8,26 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 字典类型表实体(dict_type):一类字典选项的元信息,如"食材单位"。
- * 状态取值:0=停用,1=启用。
+ * 角色表实体,对应 role 表。
  */
-@TableName("dict_type")
-public class DictType {
+@TableName("role")
+public class RoleDO {
 
-    /** 主键,数据库自增 */
-    @TableId(value = "id", type = IdType.AUTO)
+    /** 主键 */
+    @TableId(type = IdType.AUTO)
     private Long id;
 
-    /** 类型编码,全局唯一,如 ingredient_unit */
+    /** 角色编码,如 user、admin */
     private String code;
 
-    /** 类型名称,如"食材单位" */
+    /** 角色名,如 普通用户 */
     private String name;
+
+    /** 排序值,小者在前 */
+    private Integer sort;
 
     /** 备注 */
     private String remark;
-
-    /** 状态:0=停用,1=启用 */
-    private Integer status;
 
     /** 创建时间 */
     private LocalDateTime createTime;
@@ -36,7 +35,7 @@ public class DictType {
     /** 更新时间 */
     private LocalDateTime updateTime;
 
-    /** 逻辑删除:0=否,1=是 */
+    /** 逻辑删除:0=否,1=是;标注 @TableLogic 后查询自动过滤、删除自动改写 */
     @TableLogic
     private Integer isDeleted;
 
@@ -64,20 +63,20 @@ public class DictType {
         this.name = name;
     }
 
+    public Integer getSort() {
+        return sort;
+    }
+
+    public void setSort(Integer sort) {
+        this.sort = sort;
+    }
+
     public String getRemark() {
         return remark;
     }
 
     public void setRemark(String remark) {
         this.remark = remark;
-    }
-
-    public Integer getStatus() {
-        return status;
-    }
-
-    public void setStatus(Integer status) {
-        this.status = status;
     }
 
     public LocalDateTime getCreateTime() {

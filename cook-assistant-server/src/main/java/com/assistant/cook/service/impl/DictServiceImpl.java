@@ -3,12 +3,12 @@ package com.assistant.cook.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.assistant.cook.common.exception.BusinessException;
 import com.assistant.cook.common.result.DictErrorCode;
-import com.assistant.cook.entity.DictData;
-import com.assistant.cook.entity.DictType;
-import com.assistant.cook.repository.DictDataMapper;
-import com.assistant.cook.repository.DictTypeMapper;
+import com.assistant.cook.entity.DictDataDO;
+import com.assistant.cook.entity.DictTypeDO;
+import com.assistant.cook.mapper.DictDataMapper;
+import com.assistant.cook.mapper.DictTypeMapper;
 import com.assistant.cook.service.DictService;
-import com.assistant.cook.vo.DictDataVO;
+import com.assistant.cook.dto.dict.DictDataRespDTO;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -45,35 +45,35 @@ public class DictServiceImpl implements DictService {
     }
 
     @Override
-    public List<DictDataVO> listByTypeCode(String typeCode) {
-        DictType type = requireEnabledType(typeCode);
+    public List<DictDataRespDTO> listByTypeCode(String typeCode) {
+        DictTypeDO type = requireEnabledType(typeCode);
         return assembleTree(loadEnabledItems(type.getId()));
     }
 
     @Override
-    public Map<String, List<DictDataVO>> listByTypeCodes(Collection<String> typeCodes) {
-        Map<String, List<DictDataVO>> result = new LinkedHashMap<>();
+    public Map<String, List<DictDataRespDTO>> listByTypeCodes(Collection<String> typeCodes) {
+        Map<String, List<DictDataRespDTO>> result = new LinkedHashMap<>();
         for (String code : normalize(typeCodes)) {
             // 批量容错语义:未知/停用类型返回空列表
-            DictType type = findEnabledType(code);
+            DictTypeDO type = findEnabledType(code);
             result.put(code, type == null ? List.of() : assembleTree(loadEnabledItems(type.getId())));
         }
         return result;
     }
 
     /** 查启用类型:不存在或停用返回 null(批量容错路径使用) */
-    private DictType findEnabledType(String typeCode) {
+    private DictTypeDO findEnabledType(String typeCode) {
         if (typeCode == null || typeCode.isBlank()) {
             return null;
         }
-        DictType type = dictTypeMapper.selectOne(new LambdaQueryWrapper<DictType>()
-                .eq(DictType::getCode, typeCode));
+        DictTypeDO type = dictTypeMapper.selectOne(new LambdaQueryWrapper<DictTypeDO>()
+                .eq(DictTypeDO::getCode, typeCode));
         return type == null || type.getStatus() == null || type.getStatus() != STATUS_ENABLED ? null : type;
     }
 
     /** 查启用类型:不存在或停用抛 70001(单查严格路径使用) */
-    private DictType requireEnabledType(String typeCode) {
-        DictType type = findEnabledType(typeCode);
+    private DictTypeDO requireEnabledType(String typeCode) {
+        DictTypeDO type = findEnabledType(typeCode);
         if (type == null) {
             throw new BusinessException(DictErrorCode.DICT_TYPE_NOT_FOUND);
         }
@@ -81,12 +81,12 @@ public class DictServiceImpl implements DictService {
     }
 
     /** 加载某类型的启用项,返回序即同层序:sort 升序、id 升序 */
-    private List<DictData> loadEnabledItems(Long typeId) {
-        return dictDataMapper.selectList(new LambdaQueryWrapper<DictData>()
-                .eq(DictData::getDictTypeId, typeId)
-                .eq(DictData::getStatus, STATUS_ENABLED)
-                .orderByAsc(DictData::getSort)
-                .orderByAsc(DictData::getId));
+    private List<DictDataDO> loadEnabledItems(Long typeId) {
+        return dictDataMapper.selectList(new LambdaQueryWrapper<DictDataDO>()
+                .eq(DictDataDO::getDictTypeId, typeId)
+                .eq(DictDataDO::getStatus, STATUS_ENABLED)
+                .orderByAsc(DictDataDO::getSort)
+                .orderByAsc(DictDataDO::getId));
     }
 
     /**
@@ -94,20 +94,20 @@ public class DictServiceImpl implements DictService {
      * parentId=0 为根;父不在启用集合(停用/缺失/他类型脏数据)时整树剔除;
      * 成环节点不可达根链,自然不出现在结果中。
      */
-    private List<DictDataVO> assembleTree(List<DictData> items) {
-        Map<Long, DictDataVO> nodeById = new LinkedHashMap<>();
-        for (DictData item : items) {
-            nodeById.put(item.getId(), DictDataVO.from(item));
+    private List<DictDataRespDTO> assembleTree(List<DictDataDO> items) {
+        Map<Long, DictDataRespDTO> nodeById = new LinkedHashMap<>();
+        for (DictDataDO item : items) {
+            nodeById.put(item.getId(), DictDataRespDTO.from(item));
         }
-        List<DictDataVO> roots = new ArrayList<>();
-        for (DictData item : items) {
-            DictDataVO node = nodeById.get(item.getId());
+        List<DictDataRespDTO> roots = new ArrayList<>();
+        for (DictDataDO item : items) {
+            DictDataRespDTO node = nodeById.get(item.getId());
             Long parentId = item.getParentId();
             if (parentId == null || parentId == ROOT_PARENT_ID) {
                 roots.add(node);
                 continue;
             }
-            DictDataVO parent = nodeById.get(parentId);
+            DictDataRespDTO parent = nodeById.get(parentId);
             if (parent != null) {
                 parent.children().add(node);
             }

@@ -1,8 +1,8 @@
-package com.assistant.cook.controller;
+package com.assistant.cook.controller.dict;
 
 import com.assistant.cook.common.result.ApiResponse;
 import com.assistant.cook.service.DictService;
-import com.assistant.cook.vo.DictDataVO;
+import com.assistant.cook.dto.dict.DictDataRespDTO;
 import jakarta.validation.constraints.NotEmpty;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,7 +33,7 @@ public class DictController {
      * @param type 字典类型编码,如 ingredient_unit
      */
     @GetMapping("/dict/data")
-    public ApiResponse<List<DictDataVO>> byType(@RequestParam("type") String type) {
+    public ApiResponse<List<DictDataRespDTO>> byType(@RequestParam("type") String type) {
         return ApiResponse.ok(dictService.listByTypeCode(type));
     }
 
@@ -43,7 +43,7 @@ public class DictController {
      * @param types 逗号分隔的字典类型编码,如 recipe_category,difficulty
      */
     @GetMapping("/dict/data/batch")
-    public ApiResponse<Map<String, List<DictDataVO>>> batch(
+    public ApiResponse<Map<String, List<DictDataRespDTO>>> batch(
             @RequestParam("types") @NotEmpty(message = "types 不能为空") String types) {
         List<String> typeCodes = Arrays.stream(types.split(","))
                 .map(String::trim)

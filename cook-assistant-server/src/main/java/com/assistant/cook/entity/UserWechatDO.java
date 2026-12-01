@@ -8,26 +8,26 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 角色表实体,对应 role 表。
+ * 微信绑定表实体,对应 user_wechat 表;一个账户可绑多个微信。
  */
-@TableName("role")
-public class Role {
+@TableName("user_wechat")
+public class UserWechatDO {
 
     /** 主键 */
     @TableId(type = IdType.AUTO)
     private Long id;
 
-    /** 角色编码,如 user、admin */
-    private String code;
+    /** 用户 user.id(逻辑关联,无外键) */
+    private Long userId;
 
-    /** 角色名,如 普通用户 */
-    private String name;
+    /** 微信应用 appid */
+    private String appid;
 
-    /** 排序值,小者在前 */
-    private Integer sort;
+    /** 微信 openid(按 appid 维度) */
+    private String openid;
 
-    /** 备注 */
-    private String remark;
+    /** 微信 unionid */
+    private String unionid;
 
     /** 创建时间 */
     private LocalDateTime createTime;
@@ -35,7 +35,7 @@ public class Role {
     /** 更新时间 */
     private LocalDateTime updateTime;
 
-    /** 逻辑删除:0=否,1=是;标注 @TableLogic 后查询自动过滤、删除自动改写 */
+    /** 逻辑删除:0=否,1=是 */
     @TableLogic
     private Integer isDeleted;
 
@@ -47,36 +47,36 @@ public class Role {
         this.id = id;
     }
 
-    public String getCode() {
-        return code;
+    public Long getUserId() {
+        return userId;
     }
 
-    public void setCode(String code) {
-        this.code = code;
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 
-    public String getName() {
-        return name;
+    public String getAppid() {
+        return appid;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setAppid(String appid) {
+        this.appid = appid;
     }
 
-    public Integer getSort() {
-        return sort;
+    public String getOpenid() {
+        return openid;
     }
 
-    public void setSort(Integer sort) {
-        this.sort = sort;
+    public void setOpenid(String openid) {
+        this.openid = openid;
     }
 
-    public String getRemark() {
-        return remark;
+    public String getUnionid() {
+        return unionid;
     }
 
-    public void setRemark(String remark) {
-        this.remark = remark;
+    public void setUnionid(String unionid) {
+        this.unionid = unionid;
     }
 
     public LocalDateTime getCreateTime() {

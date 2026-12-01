@@ -1,8 +1,8 @@
 package com.assistant.cook.controller;
 
 import com.assistant.cook.common.result.ApiResponse;
-import com.assistant.cook.entity.Role;
-import com.assistant.cook.repository.RoleMapper;
+import com.assistant.cook.entity.RoleDO;
+import com.assistant.cook.mapper.RoleMapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -23,7 +23,7 @@ public class TestDbController {
     }
 
     @GetMapping("/test/db/roles")
-    public ApiResponse<List<Role>> roles() {
-        return ApiResponse.ok(roleMapper.selectList(Wrappers.<Role>lambdaQuery().orderByAsc(Role::getSort)));
+    public ApiResponse<List<RoleDO>> roles() {
+        return ApiResponse.ok(roleMapper.selectList(Wrappers.<RoleDO>lambdaQuery().orderByAsc(RoleDO::getSort)));
     }
 }

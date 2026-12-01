@@ -1,11 +1,11 @@
 package com.assistant.cook.service;
 
 import com.assistant.cook.common.exception.BusinessException;
-import com.assistant.cook.entity.DictData;
-import com.assistant.cook.entity.DictType;
-import com.assistant.cook.repository.DictDataMapper;
-import com.assistant.cook.repository.DictTypeMapper;
-import com.assistant.cook.vo.DictDataVO;
+import com.assistant.cook.entity.DictDataDO;
+import com.assistant.cook.entity.DictTypeDO;
+import com.assistant.cook.mapper.DictDataMapper;
+import com.assistant.cook.mapper.DictTypeMapper;
+import com.assistant.cook.dto.dict.DictDataRespDTO;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -38,7 +38,7 @@ class DictServiceImplTest {
 
     /** 插入一个字典类型,返回其 id */
     private Long insertType(String code, int status) {
-        DictType type = new DictType();
+        DictTypeDO type = new DictTypeDO();
         type.setCode(code);
         type.setName("测试类型-" + code);
         type.setStatus(status);
@@ -48,7 +48,7 @@ class DictServiceImplTest {
 
     /** 插入一个字典数据项,返回其 id */
     private Long insertData(Long typeId, long parentId, String code, String name, int sort, int status) {
-        DictData item = new DictData();
+        DictDataDO item = new DictDataDO();
         item.setDictTypeId(typeId);
         item.setParentId(parentId);
         item.setCode(code);
@@ -67,14 +67,14 @@ class DictServiceImplTest {
         Long childA2 = insertData(typeId, rootA, "root_a_c2", "根A子2", 1, 1);
         insertData(typeId, 0, "root_b", "根B", 1, 1);
 
-        List<DictDataVO> tree = dictService.listByTypeCode("svc_order");
+        List<DictDataRespDTO> tree = dictService.listByTypeCode("svc_order");
 
         // 根同层:sort 升序,根B(sort=1)在根A(sort=2)前
         assertEquals(2, tree.size());
         assertEquals("root_b", tree.get(0).code());
         assertEquals("root_a", tree.get(1).code());
         // 根A 的子级同 sort=1,按 id 升序:c1 插入早于 c2,故 c1 在前
-        List<DictDataVO> children = tree.get(1).children();
+        List<DictDataRespDTO> children = tree.get(1).children();
         assertEquals(2, children.size());
         assertEquals("root_a_c1", children.get(0).code());
         assertEquals("root_a_c2", children.get(1).code());
@@ -106,7 +106,7 @@ class DictServiceImplTest {
         // 父停用、子启用:整棵子树不可见,子项不得提升为根
         insertData(typeId, deadRoot, "dead_child", "停用根的启用子项", 1, 1);
 
-        List<DictDataVO> tree = dictService.listByTypeCode("svc_hide");
+        List<DictDataRespDTO> tree = dictService.listByTypeCode("svc_hide");
 
         assertEquals(1, tree.size());
         assertEquals("live_root", tree.get(0).code());
@@ -119,7 +119,7 @@ class DictServiceImplTest {
         insertData(typeId, 0, "on", "启用", 1, 1);
         insertData(typeId, 0, "off", "停用", 0, 0);
 
-        List<DictDataVO> tree = dictService.listByTypeCode("svc_filter");
+        List<DictDataRespDTO> tree = dictService.listByTypeCode("svc_filter");
 
         assertEquals(1, tree.size());
         assertEquals("on", tree.get(0).code());
@@ -131,14 +131,14 @@ class DictServiceImplTest {
         Long a = insertData(typeId, 0, "cycle_a", "环A", 1, 1);
         Long b = insertData(typeId, 0, "cycle_b", "环B", 2, 1);
         // 构造成环脏数据:A.parent=B、B.parent=A,两节点均失去根链
-        DictData aRow = dictDataMapper.selectById(a);
+        DictDataDO aRow = dictDataMapper.selectById(a);
         aRow.setParentId(b);
         dictDataMapper.updateById(aRow);
-        DictData bRow = dictDataMapper.selectById(b);
+        DictDataDO bRow = dictDataMapper.selectById(b);
         bRow.setParentId(a);
         dictDataMapper.updateById(bRow);
 
-        List<DictDataVO> tree = dictService.listByTypeCode("svc_cycle");
+        List<DictDataRespDTO> tree = dictService.listByTypeCode("svc_cycle");
 
         assertTrue(tree.isEmpty());
     }
@@ -149,7 +149,7 @@ class DictServiceImplTest {
         insertData(typeId, 0, "batch_root", "批量根", 1, 1);
 
         // 空段跳过、空格去除、重复编码去重;未知类型容错返回空列表而非抛错
-        Map<String, List<DictDataVO>> result = dictService.listByTypeCodes(
+        Map<String, List<DictDataRespDTO>> result = dictService.listByTypeCodes(
                 Arrays.asList(" svc_batch ", "", "svc_none", "svc_batch"));
 
         assertEquals(2, result.size());
