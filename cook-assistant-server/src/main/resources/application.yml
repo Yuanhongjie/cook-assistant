@@ -5,11 +5,22 @@ spring:
   application:
     name: cook-assistant-server
   datasource:
-    # 开发环境连接服务器 MySQL(47.93.209.128:23306,docs/deploy/00-MySQL-Docker部署指南.md 第 3.7 节)
-    url: jdbc:mysql://47.93.209.128:23306/cook_assistant?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
-    username: cook_app
-    password: "cook@202612"
+    # 远程开发库;本地默认值即真实密码,生产/CI 环境用 DB_USERNAME / DB_PASSWORD 环境变量覆盖
+    url: jdbc:mysql://47.93.209.128:23306/cook_assistant?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
     driver-class-name: com.mysql.cj.jdbc.Driver
+
+jwt:
+  # HS256 签名密钥,要求至少 32 字节;默认值仅供本地开发,部署时必须用环境变量 JWT_SECRET 覆盖
+  secret: ${JWT_SECRET:dev-only-secret-key-0123456789abcdef}
+  # token 有效期(小时)
+  expire-hours: 72
+
+wechat:
+  # 小程序 appid(公开信息,写默认值无风险);secret 从环境变量 WX_SECRET 读取,禁止写入仓库
+  appid: ${WX_APPID:wx2ed53aae51304773}
+  secret: ${WX_SECRET:}
 
 logging:
   charset:

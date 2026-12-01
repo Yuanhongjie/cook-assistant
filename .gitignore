@@ -38,9 +38,12 @@ cook-assistant-server/logs/
 /volumes/
 AGENTS.md
 .dsh
+# 项目文档(仅本地维护,不入库)
+docs
 
 # superpowers 计划工作区(台账/评审包等过程产物,不入库)
 .superpowers/
 
-# docker compose 本机覆盖(macOS 本地联调用命名卷,不入库)
+# docker compose 部署与本机覆盖文件(含环境相关配置,不入库)
+docker-compose.yml
 docker-compose.override.yml

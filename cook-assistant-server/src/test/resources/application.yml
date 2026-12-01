@@ -7,3 +7,8 @@ spring:
     username: sa
     password: ""
     driver-class-name: org.h2.Driver
+
+jwt:
+  # 测试环境固定密钥(仅用于上下文加载与单元测试,≥32 字节满足 HS256 校验)
+  secret: test-only-secret-key-0123456789abcdef
+  expire-hours: 1
