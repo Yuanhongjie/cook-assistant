@@ -113,7 +113,9 @@ docker exec -it cook-assistant-mysql mysql -uroot -p -e \
 
 ```bash
 MYSQL_ROOT_PASSWORD='替换为你的root密码'
-docker exec -i cook-assistant-mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" cook_assistant \
+# --default-character-set=utf8mb4 必须携带:docker exec 管道导入时客户端字符集默认可能为 latin1,
+# 缺省导入会把 UTF-8 脚本按 latin1 再编码入库,中文全部变乱码(双重编码)
+docker exec -i cook-assistant-mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 cook_assistant \
   < cook-assistant-server/sql/v1/01-xxx.sql
 # 有多个脚本时按编号逐个执行,顺序不可乱
 ```
@@ -208,6 +210,7 @@ gunzip < /opt/mysql-backup/cook_assistant-2026-12-01.sql.gz \
 | JDBC / 图形工具连接失败或报 `No database selected` | 检查连接串是否少了 `/库名`。正确格式 `jdbc:mysql://host:23306/cook_assistant?参数`,`?` 前必须带 `/cook_assistant`;写成 `23306?cook_assistant` 时库名会被驱动当参数忽略,连接能建立但默认库为空(实测 Connector/J 8.4 `SELECT DATABASE()` 返回 null) |
 | 远程连不上 | 依次排查:安全组是否放行 23306 且来源 IP 正确 → `docker compose ps` 是否 healthy → 账号密码是否正确 → `docker compose logs mysql` 找报错 |
 | 写入 emoji 报错 | 服务端已强制 utf8mb4;检查客户端连接字符集(JDBC 用 `characterEncoding=utf8`,图形工具把连接编码设为 utf8mb4) |
+| 导入 SQL 后接口返回中文乱码 | `docker exec -i` 导入未带 `--default-character-set=utf8mb4`,脚本被按 latin1 双重编码入库;须重建受影响表并按 3.5 的命令重新导入,可用 `HEX(LEFT(name,6))` 抽查字节(正确应为 `E5AEB6…` 这类 UTF-8 序列) |
 | 表名大小写问题 | Linux 下 MySQL 默认区分表名大小写(`lower_case_table_names=0`),建表规范本身要求全小写,保持一致即可;**不要**事后修改该参数(需重新初始化数据目录) |
 | `NOW()` 时间不对 | 容器已设 `TZ=Asia/Shanghai`;若仍异常检查宿主机系统时间与 NTP |
 | 数据实际存哪里 | docker-compose.yml 中写死的宿主机目录 `/home/linch/cookAssistant/volumes/data`,`du -sh` 查看占用;迁移服务器推荐用备份恢复方式,有停机窗口也可停容器后直接打包该目录 |
@@ -220,3 +223,4 @@ gunzip < /opt/mysql-backup/cook_assistant-2026-12-01.sql.gz \
 | v1.0 | 2026-12-01 | 初版:compose 方案说明、首次上线、运维备份、安全清单与常见问题 |
 | v1.1 | 2026-12-01 | 数据持久化由 named volume 改为宿主机目录挂载(默认 `/home/linch/cookAssistant/volumes/data`),路径改为 `.env` 可配置项 |
 | v1.2 | 2026-12-01 | 移除 `.env` 环境变量方案:端口、数据目录、账号密码全部直接写在 docker-compose.yml(密码为示例值,上线前必须修改) |
+| v1.3 | 2026-12-01 | 3.5 导入命令补 `--default-character-set=utf8mb4` 并新增乱码 FAQ:docker exec 管道导入缺省按 latin1 解码,中文会双重编码入库(字典模块联调实测发现) |
