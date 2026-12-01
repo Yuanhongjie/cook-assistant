@@ -4,8 +4,7 @@ import com.assistant.cook.common.exception.BusinessException;
 import com.assistant.cook.errorcode.UserErrorCode;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -15,10 +14,9 @@ import org.springframework.web.util.UriComponentsBuilder;
  * 微信服务端接口客户端:当前仅封装 code2session(登录凭证校验)。
  * 服务端到服务端调用,不受小程序"request 合法域名"配置限制。
  */
+@Slf4j
 @Component
 public class WechatApiClient {
-
-    private static final Logger log = LoggerFactory.getLogger(WechatApiClient.class);
 
     private static final String CODE2SESSION_URL = "https://api.weixin.qq.com/sns/jscode2session";
 

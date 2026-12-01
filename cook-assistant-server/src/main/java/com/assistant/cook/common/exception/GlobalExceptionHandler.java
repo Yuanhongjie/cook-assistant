@@ -3,8 +3,7 @@ package com.assistant.cook.common.exception;
 import com.assistant.cook.common.result.ApiResponse;
 import com.assistant.cook.common.result.CommonErrorCode;
 import jakarta.validation.ConstraintViolationException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
@@ -22,10 +21,9 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
  * <p>业务异常属预期流程,记 warn 且不打堆栈;其余异常记 error 并保留完整堆栈,
  * 对外只返回统一文案,不泄露内部细节。</p>
  */
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
-    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     /** 业务异常:返回业务码与文案,属预期流程,不打堆栈 */
     @ExceptionHandler(BusinessException.class)

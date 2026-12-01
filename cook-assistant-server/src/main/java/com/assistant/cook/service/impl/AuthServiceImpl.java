@@ -18,8 +18,7 @@ import com.assistant.cook.mapper.UserMapper;
 import com.assistant.cook.mapper.UserRoleMapper;
 import com.assistant.cook.mapper.UserWechatMapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,10 +29,9 @@ import java.util.List;
 /**
  * 账号认证服务实现:微信登录的核心链路。
  */
+@Slf4j
 @Service
 public class AuthServiceImpl implements AuthService {
-
-    private static final Logger log = LoggerFactory.getLogger(AuthServiceImpl.class);
 
     /** 新用户默认角色:普通用户,初始数据固定 id=1 */
     private static final long DEFAULT_ROLE_ID = 1L;
