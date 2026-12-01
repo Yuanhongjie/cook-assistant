@@ -35,5 +35,5 @@ logging:
       max-file-size: 5MB
       # 最多保留 30 天
       max-history: 30
-      # 所有归档日志总量上限 100MB,超出后从最旧的开始删除
+      # 所有归档日志总量上限 10MB,超出后从最旧的开始删除
       total-size-cap: 10MB

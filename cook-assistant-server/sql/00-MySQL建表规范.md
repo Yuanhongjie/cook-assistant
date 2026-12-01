@@ -1,6 +1,6 @@
 # 数据库建表管理规范(MySQL)
 
-> 文档编号:00 | 版本:v1.1 | 日期:2026-12-01
+> 文档编号:00 | 版本:v1.2 | 日期:2026-12-02
 > 适用范围:业务项目全部 MySQL 库表的建表设计与 DDL 编写,以及变更 SQL 的版本记录管理。不含日常查询 SQL 与权限管理。
 
 ## 1. 总则
@@ -85,12 +85,13 @@
 
 ## 5. 索引设计规范
 
-1. 唯一、普通索引命名见第 2 章;主键外的唯一约束必须建成唯一索引。
-2. 单表索引建议 ≤ 5 个,单个联合索引字段数 ≤ 3;新索引须评估对写入的影响。
-3. 联合索引遵循**最左前缀**与"区分度高的列在前、等值列在前范围列在后";按核心查询的 `WHERE + ORDER BY` 实际组合设计,不为每个字段单独建索引。
-4. 区分度极低的列(如 `is_deleted` 单列)不单独建索引。
-5. 长字符串列的索引可用前缀索引(`idx_xxx (col(16))`),取足够长度保证区分度。
-6. 索引是为查询服务的:建表后用核心查询 `EXPLAIN` 抽查执行计划,出现 `Using filesort` / `Using temporary` 需回调整索引设计。
+1. **索引默认不加**:除用户明确要求外,不自行添加主键以外的任何索引(含唯一索引、联合索引)。判断确有需要时以建议形式提出,写明目标字段、支撑的查询场景、预期收益与写入代价,经确认后再写入 DDL;已建表补索引按第 7 节走新编号变更脚本。
+2. 唯一、普通索引命名见第 2 章;主键外的唯一约束必须建成唯一索引(见 3.2 业务唯一性兜底)。唯一索引同样遵循第 1 条:需求中已明确要求的唯一约束可直接落索引,设计阶段新识别的先建议、经确认。
+3. 单表索引建议 ≤ 5 个,单个联合索引字段数 ≤ 3;新索引须评估对写入的影响。
+4. 联合索引遵循**最左前缀**与"区分度高的列在前、等值列在前范围列在后";按核心查询的 `WHERE + ORDER BY` 实际组合设计,不为每个字段单独建索引。
+5. 区分度极低的列(如 `is_deleted` 单列)不单独建索引。
+6. 长字符串列的索引可用前缀索引(`idx_xxx (col(16))`),取足够长度保证区分度。
+7. 索引是为查询服务的:建表后用核心查询 `EXPLAIN` 抽查执行计划,出现 `Using filesort` / `Using temporary` 需回调整索引设计。
 
 ## 6. 建表模板(示例表 `article`,MySQL 8.0)
 
@@ -107,8 +108,9 @@ CREATE TABLE IF NOT EXISTS article (
   create_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   update_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   is_deleted  TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除:0=否,1=是',
-  PRIMARY KEY (id),
-  KEY idx_article_creator_status (creator_id, status)
+  PRIMARY KEY (id)
+  -- 非主键索引默认不建(见第 5 节第 1 条);确需索引经确认后添加,如:
+  -- KEY idx_article_creator_status (creator_id, status)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '文章表';
 ```
 
@@ -153,3 +155,4 @@ CREATE TABLE IF NOT EXISTS article (
 | --- | --- | --- |
 | v1.0 | 2026-11-30 | 初版:命名、表结构、字段类型、索引设计、建表模板、SQL 脚本与版本记录规范 |
 | v1.1 | 2026-12-01 | 新增:表名、字段名禁止使用反引号包围;建表模板示例同步去除反引号 |
+| v1.2 | 2026-12-02 | 新增:索引默认不加规则——非用户要求不自行添加主键外索引(含唯一、联合索引),以建议形式提出、经确认后落 DDL;建表模板同步移除示例索引 |
