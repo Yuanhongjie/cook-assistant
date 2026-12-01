@@ -36,5 +36,8 @@ cook-assistant-server/logs/
 
 # Docker Compose 本地环境变量（含真实密码，严禁入库；模板见 .env.example）
 .env
+
+# MySQL 数据目录（服务器上 docker-compose.yml 同级的 volumes/，运行期数据不入库）
+/volumes/
 AGENTS.md
 .dsh

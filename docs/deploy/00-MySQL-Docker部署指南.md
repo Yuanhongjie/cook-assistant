@@ -11,14 +11,14 @@
 | --- | --- | --- |
 | 镜像 | `mysql:8.0` | 对齐建表规范基线 MySQL 8.0;如需锁定小版本,把 tag 改为 `mysql:8.0.x` |
 | 端口 | 宿主机 `23306` → 容器 `3306` | 避开常用 3306,降低与本机其他 MySQL 冲突的概率;公网暴露靠云安全组白名单 |
-| 数据持久化 | named volume `mysql_data` | 升级镜像、重建容器不丢数据,且不在仓库目录里落数据文件 |
+| 数据持久化 | bind mount:`MYSQL_DATA_DIR`(默认 `/home/linch/cookAssistant/volumes/data`) | 数据文件落在宿主机指定目录,直观可见,备份 / 迁移直接打包目录;首次启动由镜像自动初始化并调整属主,compose 中加 `:Z` 兼容 SELinux |
 | 账号 | `root`(管理)+ `cook_app`(业务) | 应用用最小权限业务账号,仅授予业务库权限;root 只做管理操作 |
 | 业务库 | `cook_assistant` | 建表规范第 1 节:库名与项目同名,小写下划线 |
 | 字符集 / 排序规则 | `utf8mb4` / `utf8mb4_0900_ai_ci` | 建表规范总则,支持 emoji 昵称等场景 |
 | 健康检查 | `mysqladmin ping` | `docker compose ps` 能给出 `healthy` 状态,便于判断就绪 |
 | 容器日志 | json-file 单文件 10MB × 3 | 防止长期运行把宿主机磁盘写满 |
 | 重启策略 | `unless-stopped` | 宿主机重启后自动拉起;手动 `stop` 后不会被意外拉起 |
-| 建库建账号 | 靠镜像首次初始化(`MYSQL_DATABASE` / `MYSQL_USER`) | 仅在数据卷为空的首次启动生效,后续改 `.env` 不会同步,见第 6 节 |
+| 建库建账号 | 靠镜像首次初始化(`MYSQL_DATABASE` / `MYSQL_USER`) | 仅在数据目录为空的首次启动生效,后续改 `.env` 不会同步,见第 6 节 |
 | 初始化建表 | 不自动挂载 `docker-entrypoint-initdb.d` | 按 SQL 规范在第 3.5 步人工按编号执行 `sql/v1/` 脚本,顺序可预期 |
 
 敏感配置(root 密码、业务账号密码)放根目录 `.env`,已被 `.gitignore` 忽略,严禁提交;入库模板为 `.env.example`。
@@ -88,6 +88,8 @@ vim .env                   # 填入 MYSQL_ROOT_PASSWORD 与 MYSQL_APP_PASSWORD,�
 ### 3.3 启动
 
 ```bash
+# 提前建好数据目录(目录不存在时 Docker 也会自动创建;属主由容器首次启动自动调整,无需手工 chown)
+sudo mkdir -p /home/linch/cookAssistant/volumes/data
 docker compose up -d
 ```
 
@@ -145,8 +147,8 @@ docker compose logs -f --tail=100 mysql
 docker compose restart mysql
 docker compose stop mysql              # 停止
 docker compose start mysql
-docker compose down                    # 停止并删除容器;数据卷保留,数据不丢
-docker compose down -v                 # ⚠️ 连数据卷一起删除,数据清空,严禁在生产随意执行
+docker compose down                    # 停止并删除容器;宿主机数据目录不受影响,数据不丢
+docker compose down -v                 # 本方案为目录挂载,-v 无额外作用;删除数据须手动清理数据目录,严禁在生产随意操作
 ```
 
 ### 4.2 升级小版本(8.0.x)
@@ -158,7 +160,7 @@ set -a; source ./.env; set +a
 mkdir -p /opt/mysql-backup
 docker exec cook-assistant-mysql mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --events --all-databases \
   > /opt/mysql-backup/pre-upgrade-$(date +%F-%H%M).sql
-# 2. 拉新镜像并滚动重建(数据卷不变)
+# 2. 拉新镜像并滚动重建(宿主机数据目录不变)
 docker compose pull
 docker compose up -d
 docker compose ps                      # 确认 healthy
@@ -197,15 +199,17 @@ gunzip < /opt/mysql-backup/cook_assistant-2026-12-01.sql.gz \
 | 现象 | 处理 |
 | --- | --- |
 | 启动报端口被占用 | `ss -lntp \| grep 23306` 找到占用进程;或改 `.env` 的 `MYSQL_PORT` 后 `docker compose up -d` |
-| 改了 `.env` 里的密码不生效 | 建库建账号只在数据卷首次初始化时执行。改密码请进库执行 `ALTER USER 'cook_app'@'%' IDENTIFIED BY '<新密码>'; FLUSH PRIVILEGES;`,再同步改 `.env` |
+| 改了 `.env` 里的密码不生效 | 建库建账号只在数据目录首次初始化时执行。改密码请进库执行 `ALTER USER 'cook_app'@'%' IDENTIFIED BY '<新密码>'; FLUSH PRIVILEGES;`,再同步改 `.env` |
 | 远程连不上 | 依次排查:安全组是否放行 23306 且来源 IP 正确 → `docker compose ps` 是否 healthy → 账号密码是否正确 → `docker compose logs mysql` 找报错 |
 | 写入 emoji 报错 | 服务端已强制 utf8mb4;检查客户端连接字符集(JDBC 用 `characterEncoding=utf8`,图形工具把连接编码设为 utf8mb4) |
 | 表名大小写问题 | Linux 下 MySQL 默认区分表名大小写(`lower_case_table_names=0`),建表规范本身要求全小写,保持一致即可;**不要**事后修改该参数(需重新初始化数据目录) |
 | `NOW()` 时间不对 | 容器已设 `TZ=Asia/Shanghai`;若仍异常检查宿主机系统时间与 NTP |
-| 数据实际存哪里 | named volume `cook-assistant_mysql_data`,用 `docker volume inspect cook-assistant_mysql_data` 查看;迁移服务器建议用备份恢复方式,而非直接拷原始数据目录 |
+| 数据实际存哪里 | `.env` 的 `MYSQL_DATA_DIR` 指向的宿主机目录(默认 `/home/linch/cookAssistant/volumes/data`),`du -sh` 查看占用;迁移服务器推荐用备份恢复方式,有停机窗口也可停容器后直接打包该目录 |
+| 启动报 Permission denied(启用 SELinux 的系统) | compose 已用 `:Z` 挂载标记自动重打标签;若仍失败,检查数据目录属主与磁盘写权限,必要时 `sudo chcon -Rt container_file_t /home/linch/cookAssistant/volumes/data` |
 
 ## 修订记录
 
 | 版本 | 日期 | 说明 |
 | --- | --- | --- |
 | v1.0 | 2026-12-01 | 初版:compose 方案说明、首次上线、运维备份、安全清单与常见问题 |
+| v1.1 | 2026-12-01 | 数据持久化由 named volume 改为宿主机目录挂载(默认 `/home/linch/cookAssistant/volumes/data`),路径改为 `.env` 可配置项 |
