@@ -35,6 +35,27 @@
       <artifactId>spring-boot-starter-validation</artifactId>
     </dependency>
 
+    <!-- MyBatis-Plus:数据访问层(字典模块为首例,约定随后续模块沿用) -->
+    <dependency>
+      <groupId>com.baomidou</groupId>
+      <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+      <version>3.5.9</version>
+    </dependency>
+
+    <!-- MySQL 驱动(运行期),版本由 Spring Boot parent 统一管理 -->
+    <dependency>
+      <groupId>com.mysql</groupId>
+      <artifactId>mysql-connector-j</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <!-- H2 内存数据库(仅测试):MODE=MYSQL 兼容建表语句,测试不依赖本地 MySQL -->
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>test</scope>
+    </dependency>
+
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
