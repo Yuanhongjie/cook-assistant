@@ -1,6 +1,6 @@
 # ============================================================
 # 小厨助手 - MySQL 8.0 单容器部署
-# 用法:先复制 .env.example 为 .env 并填写密码,再执行 docker compose up -d
+# ⚠️ 账号密码为示例值,上线前必须改成强随机密码(openssl rand -base64 24)
 # 字符集 / 排序规则与 docs/database/00-MySQL建表规范.md 保持一致
 # (utf8mb4 / utf8mb4_0900_ai_ci / InnoDB)
 # ============================================================
@@ -13,25 +13,26 @@ services:
     container_name: cook-assistant-mysql
     restart: unless-stopped
     ports:
-      # 宿主机端口默认 23306 -> 容器内 3306
+      # 宿主机端口 23306 -> 容器内 3306
       # 上线时在云安全组仅对白名单 IP 放行该端口,禁止对公网裸开
-      - "${MYSQL_PORT:?请在 .env 中设置 MYSQL_PORT}:3306"
+      - "23306:3306"
     environment:
-      TZ: ${TZ:-Asia/Shanghai}
-      # root 密码必填,不设置或为空时拒绝启动
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请在 .env 中设置 MYSQL_ROOT_PASSWORD}
-      # 首次初始化时自动创建业务库与业务账号(账号仅授予该库权限)
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-cook_assistant}
-      MYSQL_USER: ${MYSQL_APP_USER:-cook_app}
-      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:?请在 .env 中设置 MYSQL_APP_PASSWORD}
+      TZ: Asia/Shanghai
+      # ⚠️ 账号密码均为示例值,上线前必须修改!
+      #    库与业务账号只在数据目录为空的首次启动自动创建;之后改这里的密码不会同步进库,
+      #    需进库执行 ALTER USER(见部署指南第 6 节)
+      MYSQL_ROOT_PASSWORD: "ChangeMe_Root_2026"
+      # 首次初始化时自动创建业务库与业务账号(业务账号仅授予该库权限,后端请用此账号,不用 root)
+      MYSQL_DATABASE: cook_assistant
+      MYSQL_USER: cook_app
+      MYSQL_PASSWORD: "ChangeMe_App_2026"
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
     volumes:
-      # 数据持久化:挂载宿主机目录(服务器上为 /home/linch/cookAssistant/volumes/data)
-      # 目录不存在时 Docker 会自动创建;首次启动由镜像自动初始化数据并调整属主
+      # 数据持久化:挂载宿主机目录;目录不存在时 Docker 自动创建,属主由首次启动自动调整
       # :Z 兼容 SELinux(CentOS/Rocky 等)自动重打标签,非 SELinux 系统自动忽略
-      - "${MYSQL_DATA_DIR:?请在 .env 中设置 MYSQL_DATA_DIR}:/var/lib/mysql:Z"
+      - "/home/linch/cookAssistant/volumes/data:/var/lib/mysql:Z"
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 10s

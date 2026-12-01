@@ -11,17 +11,17 @@
 | --- | --- | --- |
 | 镜像 | `mysql:8.0` | 对齐建表规范基线 MySQL 8.0;如需锁定小版本,把 tag 改为 `mysql:8.0.x` |
 | 端口 | 宿主机 `23306` → 容器 `3306` | 避开常用 3306,降低与本机其他 MySQL 冲突的概率;公网暴露靠云安全组白名单 |
-| 数据持久化 | bind mount:`MYSQL_DATA_DIR`(默认 `/home/linch/cookAssistant/volumes/data`) | 数据文件落在宿主机指定目录,直观可见,备份 / 迁移直接打包目录;首次启动由镜像自动初始化并调整属主,compose 中加 `:Z` 兼容 SELinux |
+| 数据持久化 | bind mount:宿主机目录 `/home/linch/cookAssistant/volumes/data`(写死在 docker-compose.yml) | 数据文件落在宿主机指定目录,直观可见,备份 / 迁移直接打包目录;首次启动由镜像自动初始化并调整属主,compose 中加 `:Z` 兼容 SELinux |
 | 账号 | `root`(管理)+ `cook_app`(业务) | 应用用最小权限业务账号,仅授予业务库权限;root 只做管理操作 |
 | 业务库 | `cook_assistant` | 建表规范第 1 节:库名与项目同名,小写下划线 |
 | 字符集 / 排序规则 | `utf8mb4` / `utf8mb4_0900_ai_ci` | 建表规范总则,支持 emoji 昵称等场景 |
 | 健康检查 | `mysqladmin ping` | `docker compose ps` 能给出 `healthy` 状态,便于判断就绪 |
 | 容器日志 | json-file 单文件 10MB × 3 | 防止长期运行把宿主机磁盘写满 |
 | 重启策略 | `unless-stopped` | 宿主机重启后自动拉起;手动 `stop` 后不会被意外拉起 |
-| 建库建账号 | 靠镜像首次初始化(`MYSQL_DATABASE` / `MYSQL_USER`) | 仅在数据目录为空的首次启动生效,后续改 `.env` 不会同步,见第 6 节 |
+| 建库建账号 | 靠镜像首次初始化(`MYSQL_DATABASE` / `MYSQL_USER`) | 仅在数据目录为空的首次启动生效,后续改 compose 文件不会同步,见第 6 节 |
 | 初始化建表 | 不自动挂载 `docker-entrypoint-initdb.d` | 按 SQL 规范在第 3.5 步人工按编号执行 `sql/v1/` 脚本,顺序可预期 |
 
-敏感配置(root 密码、业务账号密码)放根目录 `.env`,已被 `.gitignore` 忽略,严禁提交;入库模板为 `.env.example`。
+账号密码直接写在仓库根目录 `docker-compose.yml` 的 `environment` 段,当前为**示例值**,上线前必须改成强随机密码;该文件随 git 入库,注意仓库可见范围,勿把真实密码提交到公开仓库。
 
 ## 2. 前置条件
 
@@ -76,14 +76,16 @@ git clone <仓库地址> cook-assistant   # 已克隆过的改为 git pull
 cd cook-assistant
 ```
 
-### 3.2 配置环境变量
+### 3.2 修改账号密码(示例值必须替换)
+
+账号密码在 `docker-compose.yml` 的 `environment` 段,当前为示例值(`ChangeMe_Root_2026` / `ChangeMe_App_2026`),上线前必须替换:
 
 ```bash
-cp .env.example .env
-chmod 600 .env
-openssl rand -base64 24    # 跑两次,分别作为 root 密码和业务账号密码
-vim .env                   # 填入 MYSQL_ROOT_PASSWORD 与 MYSQL_APP_PASSWORD,其余项一般不用动
+openssl rand -base64 24    # 跑两次,生成两个强密码
+vim docker-compose.yml     # 替换 MYSQL_ROOT_PASSWORD 与 MYSQL_PASSWORD 两处
 ```
+
+可选:限制服务器上其他系统用户读取该文件 `chmod 600 docker-compose.yml`(不影响 git 使用)。
 
 ### 3.3 启动
 
@@ -110,7 +112,7 @@ docker exec -it cook-assistant-mysql mysql -uroot -p -e \
 按《00-MySQL建表规范》第 7 节,建表脚本放在后端工程 `cook-assistant-server/sql/v{n}/`。当前还没有脚本,首次建表时生成后按编号顺序执行:
 
 ```bash
-set -a; source ./.env; set +a   # 读取 .env 中的密码变量
+MYSQL_ROOT_PASSWORD='替换为你的root密码'
 docker exec -i cook-assistant-mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" cook_assistant \
   < cook-assistant-server/sql/v1/01-xxx.sql
 # 有多个脚本时按编号逐个执行,顺序不可乱
@@ -132,7 +134,7 @@ spring:
     # 后端与 MySQL 同机部署时用 127.0.0.1;将来后端也容器化则改为服务名 mysql:3306 并接入同一 compose 网络
     url: jdbc:mysql://127.0.0.1:23306/cook_assistant?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
     username: cook_app          # 业务账号,不用 root
-    password: ${MYSQL_APP_PASSWORD}
+    password: "填写cook_app的密码"   # 即 docker-compose.yml 里 MYSQL_PASSWORD 的值
 ```
 
 `characterEncoding=utf8` 在 MySQL Connector/J 8 中即映射 utf8mb4,emoji 可正常入库。
@@ -155,7 +157,7 @@ docker compose down -v                 # 本方案为目录挂载,-v 无额外�
 
 ```bash
 cd /opt/cook-assistant
-set -a; source ./.env; set +a
+MYSQL_ROOT_PASSWORD='替换为你的root密码'
 # 1. 先全量备份
 mkdir -p /opt/mysql-backup
 docker exec cook-assistant-mysql mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --events --all-databases \
@@ -173,14 +175,17 @@ docker image prune -f                  # 清理旧镜像
 sudo mkdir -p /opt/mysql-backup
 sudo crontab -e
 # 加入一行(每天 03:30 备份业务库,保留 7 天;crontab 里 % 必须写成 \%)
-30 3 * * * cd /opt/cook-assistant && set -a && . ./.env && set +a && docker exec cook-assistant-mysql mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction cook_assistant | gzip > /opt/mysql-backup/cook_assistant-$(date +\%F).sql.gz && find /opt/mysql-backup -name '*.sql.gz' -mtime +7 -delete
+30 3 * * * cd /opt/cook-assistant && docker exec cook-assistant-mysql mysqldump -uroot -p'替换为你的root密码' --single-transaction cook_assistant | gzip > /opt/mysql-backup/cook_assistant-$(date +\%F).sql.gz && find /opt/mysql-backup -name '*.sql.gz' -mtime +7 -delete
 ```
+
+注:crontab 里是明文密码,crontab 文件本身仅本人可读;介意明文可改为调用一个 `chmod 700` 的备份脚本。
 
 建议定期把备份文件同步到异机或对象存储,避免与数据库同盘同命。
 
 ### 4.4 恢复
 
 ```bash
+MYSQL_ROOT_PASSWORD='替换为你的root密码'
 gunzip < /opt/mysql-backup/cook_assistant-2026-12-01.sql.gz \
   | docker exec -i cook-assistant-mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" cook_assistant
 ```
@@ -188,7 +193,7 @@ gunzip < /opt/mysql-backup/cook_assistant-2026-12-01.sql.gz \
 ## 5. 安全清单
 
 - [ ] 安全组 / 防火墙:23306 仅对白名单 IP 放行,未对公网开放
-- [ ] `.env` 权限 600,密码为强随机值;`.env` 从未提交入库
+- [ ] `docker-compose.yml` 中的示例密码已替换为强随机值;必要时服务器上 `chmod 600 docker-compose.yml` 限制其他用户读取
 - [ ] 应用连接使用 `cook_app`,root 密码仅管理员掌握
 - [ ] 已配置每日备份,且有异机副本
 - [ ] 定期关注 MySQL 8.0 安全补丁,按 4.2 升级
@@ -198,13 +203,13 @@ gunzip < /opt/mysql-backup/cook_assistant-2026-12-01.sql.gz \
 
 | 现象 | 处理 |
 | --- | --- |
-| 启动报端口被占用 | `ss -lntp \| grep 23306` 找到占用进程;或改 `.env` 的 `MYSQL_PORT` 后 `docker compose up -d` |
-| 改了 `.env` 里的密码不生效 | 建库建账号只在数据目录首次初始化时执行。改密码请进库执行 `ALTER USER 'cook_app'@'%' IDENTIFIED BY '<新密码>'; FLUSH PRIVILEGES;`,再同步改 `.env` |
+| 启动报端口被占用 | `ss -lntp \| grep 23306` 找到占用进程;如需换端口,改 docker-compose.yml 的 `ports` 行后 `docker compose up -d` 重建 |
+| 改了 compose 文件里的密码不生效 | 建库建账号只在数据目录首次初始化时执行。改密码请进库执行 `ALTER USER 'cook_app'@'%' IDENTIFIED BY '<新密码>'; FLUSH PRIVILEGES;`,再同步修改 docker-compose.yml |
 | 远程连不上 | 依次排查:安全组是否放行 23306 且来源 IP 正确 → `docker compose ps` 是否 healthy → 账号密码是否正确 → `docker compose logs mysql` 找报错 |
 | 写入 emoji 报错 | 服务端已强制 utf8mb4;检查客户端连接字符集(JDBC 用 `characterEncoding=utf8`,图形工具把连接编码设为 utf8mb4) |
 | 表名大小写问题 | Linux 下 MySQL 默认区分表名大小写(`lower_case_table_names=0`),建表规范本身要求全小写,保持一致即可;**不要**事后修改该参数(需重新初始化数据目录) |
 | `NOW()` 时间不对 | 容器已设 `TZ=Asia/Shanghai`;若仍异常检查宿主机系统时间与 NTP |
-| 数据实际存哪里 | `.env` 的 `MYSQL_DATA_DIR` 指向的宿主机目录(默认 `/home/linch/cookAssistant/volumes/data`),`du -sh` 查看占用;迁移服务器推荐用备份恢复方式,有停机窗口也可停容器后直接打包该目录 |
+| 数据实际存哪里 | docker-compose.yml 中写死的宿主机目录 `/home/linch/cookAssistant/volumes/data`,`du -sh` 查看占用;迁移服务器推荐用备份恢复方式,有停机窗口也可停容器后直接打包该目录 |
 | 启动报 Permission denied(启用 SELinux 的系统) | compose 已用 `:Z` 挂载标记自动重打标签;若仍失败,检查数据目录属主与磁盘写权限,必要时 `sudo chcon -Rt container_file_t /home/linch/cookAssistant/volumes/data` |
 
 ## 修订记录
@@ -213,3 +218,4 @@ gunzip < /opt/mysql-backup/cook_assistant-2026-12-01.sql.gz \
 | --- | --- | --- |
 | v1.0 | 2026-12-01 | 初版:compose 方案说明、首次上线、运维备份、安全清单与常见问题 |
 | v1.1 | 2026-12-01 | 数据持久化由 named volume 改为宿主机目录挂载(默认 `/home/linch/cookAssistant/volumes/data`),路径改为 `.env` 可配置项 |
+| v1.2 | 2026-12-01 | 移除 `.env` 环境变量方案:端口、数据目录、账号密码全部直接写在 docker-compose.yml(密码为示例值,上线前必须修改) |
