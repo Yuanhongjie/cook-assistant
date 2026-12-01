@@ -17,6 +17,11 @@ jwt:
   # token 有效期(小时)
   expire-hours: 72
 
+wechat:
+  # 小程序 appid(公开信息,写默认值无风险);secret 从环境变量 WX_SECRET 读取,禁止写入仓库
+  appid: ${WX_APPID:wx2ed53aae51304773}
+  secret: ${WX_SECRET:}
+
 logging:
   charset:
     file: UTF-8
