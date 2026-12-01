@@ -38,3 +38,6 @@ cook-assistant-server/logs/
 /volumes/
 AGENTS.md
 .dsh
+
+# superpowers 计划工作区(台账/评审包等过程产物,不入库)
+.superpowers/
