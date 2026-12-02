@@ -1,19 +1,12 @@
 package com.assistant.cook.common.auth;
 
+import com.assistant.cook.common.dto.LoginUser;
+
 /**
  * 登录用户上下文:由 {@link LoginInterceptor} 在请求开始时写入,
  * afterCompletion 中清理,防止 Tomcat 线程复用导致串号。
  */
 public final class UserContext {
-
-    /**
-     * 当前登录用户。
-     *
-     * @param userId       用户 id
-     * @param activeRoleId 当前激活角色 id,可为 null(未分配角色)
-     */
-    public record LoginUser(long userId, Long activeRoleId) {
-    }
 
     private static final ThreadLocal<LoginUser> HOLDER = new ThreadLocal<>();
 
