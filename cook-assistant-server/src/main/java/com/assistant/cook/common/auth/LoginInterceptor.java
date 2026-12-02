@@ -1,5 +1,6 @@
 package com.assistant.cook.common.auth;
 
+import com.assistant.cook.common.dto.LoginUser;
 import com.assistant.cook.common.result.ApiResponse;
 import com.assistant.cook.common.result.CommonErrorCode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -46,7 +47,7 @@ public class LoginInterceptor implements HandlerInterceptor {
                 return reject(response);
             }
             Long activeRoleId = claims.get(JwtTokenProvider.CLAIM_ACTIVE_ROLE_ID, Long.class);
-            UserContext.set(new UserContext.LoginUser(userId, activeRoleId));
+            UserContext.set(new LoginUser(userId, activeRoleId));
             return true;
         } catch (JwtException | IllegalArgumentException e) {
             return reject(response);

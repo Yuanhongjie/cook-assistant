@@ -1,5 +1,6 @@
 package com.assistant.cook.service;
 import com.assistant.cook.common.auth.UserContext;
+import com.assistant.cook.common.dto.LoginUser;
 import com.assistant.cook.common.enums.DownloadTargetTypeEnums;
 import com.assistant.cook.common.exception.BusinessException;
 import com.assistant.cook.dto.DownloadTargetDTO;
@@ -56,7 +57,7 @@ class FileServiceImplTest {
     private RecordingStorage recordingStorage;
     @BeforeEach
     void setUp() {
-        UserContext.set(new UserContext.LoginUser(9L, null));
+        UserContext.set(new LoginUser(9L, null));
         // 桩是单例 bean,用例间必须清空记录,否则断言会吃到上一个用例的写入
         recordingStorage.storedKeys.clear();
         recordingStorage.storedContentTypes.clear();
@@ -232,7 +233,7 @@ class FileServiceImplTest {
     @Test
     void downloadPrivateByOtherThrows80008() {
         FileUploadRespDTO resp = fileService.upload(fakeJpg(), "user_avatar", "private");
-        UserContext.set(new UserContext.LoginUser(8L, null));
+        UserContext.set(new LoginUser(8L, null));
         BusinessException ex = assertThrows(BusinessException.class, () -> fileService.download(resp.fileId()),
                 "非上传人取私有文件应抛 FILE_ACCESS_DENIED");
         assertEquals(80008, ex.getCode(), "无权访问错误码应为 80008");
