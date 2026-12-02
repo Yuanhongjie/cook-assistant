@@ -36,7 +36,7 @@ public class UserDO extends BaseDO {
     /** 忌口,如 香菜、花生 */
     private String taboo;
 
-    /** 状态:0=正常,1=禁用 */
+    /** 状态:0=停用,1=正常 */
     private Integer status;
 
     /** 最近登录时间 */
