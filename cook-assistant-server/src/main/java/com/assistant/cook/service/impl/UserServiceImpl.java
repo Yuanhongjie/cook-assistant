@@ -5,9 +5,12 @@ import com.assistant.cook.common.service.BaseService;
 import com.assistant.cook.entity.UserDO;
 import com.assistant.cook.mapper.UserMapper;
 import com.assistant.cook.service.UserService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
 
 /**
  * 用户服务实现。
@@ -21,6 +24,14 @@ public class UserServiceImpl extends BaseService<UserMapper, UserDO> implements 
     @Override
     public UserDO findById(Long id) {
         return mapper.selectById(id);
+    }
+
+    @Override
+    public List<UserDO> findByIds(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return mapper.selectList(new LambdaQueryWrapper<UserDO>().in(UserDO::getId, ids));
     }
 
     @Override

@@ -8,7 +8,7 @@ spring:
       max-request-size: 12MB
   datasource:
     # 测试统一使用 H2 内存库(MODE=MYSQL),不依赖本地 MySQL;schema.sql 自动建表
-    url: jdbc:h2:mem:dictdb;MODE=MYSQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:mem:dictdb;MODE=MYSQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;NON_KEYWORDS=USER;DB_CLOSE_DELAY=-1
     username: sa
     password: ""
     driver-class-name: org.h2.Driver
