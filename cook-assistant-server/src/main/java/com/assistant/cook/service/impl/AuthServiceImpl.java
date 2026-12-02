@@ -1,7 +1,7 @@
 package com.assistant.cook.service.impl;
 
 import com.assistant.cook.common.auth.JwtTokenProvider;
-import com.assistant.cook.common.constant.CommonStatus;
+import com.assistant.cook.common.constant.CommonStatusConstants;
 import com.assistant.cook.common.exception.BusinessException;
 import com.assistant.cook.errorcode.UserErrorCode;
 import com.assistant.cook.common.dto.WxSession;
@@ -62,7 +62,7 @@ public class AuthServiceImpl implements AuthService {
         }
         WxSession session = wechatApiClient.code2Session(code);
         UserDO user = findOrCreateUser(session);
-        if (user.getStatus() != null && user.getStatus() == CommonStatus.DISABLED) {
+        if (user.getStatus() != null && user.getStatus() == CommonStatusConstants.DISABLED) {
             throw new BusinessException(UserErrorCode.USER_DISABLED);
         }
         List<RoleView> roles = loadRoles(user.getId());

@@ -1,7 +1,7 @@
 package com.assistant.cook.service.impl;
 
 import com.assistant.cook.common.service.BaseService;
-import com.assistant.cook.common.constant.CommonStatus;
+import com.assistant.cook.common.constant.CommonStatusConstants;
 import com.assistant.cook.util.CodeUtils;
 import com.assistant.cook.dto.dict.DictDataRespDTO;
 import com.assistant.cook.entity.DictDataDO;
@@ -57,7 +57,7 @@ public class DictDataServiceImpl extends BaseService<DictDataMapper, DictDataDO>
     private List<DictDataDO> loadEnabledItems(Long typeId) {
         return mapper.selectList(new LambdaQueryWrapper<DictDataDO>()
                 .eq(DictDataDO::getDictTypeId, typeId)
-                .eq(DictDataDO::getStatus, CommonStatus.ENABLED)
+                .eq(DictDataDO::getStatus, CommonStatusConstants.ENABLED)
                 .orderByAsc(DictDataDO::getSort)
                 .orderByAsc(DictDataDO::getId));
     }

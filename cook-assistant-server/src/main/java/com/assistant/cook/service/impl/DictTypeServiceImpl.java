@@ -2,7 +2,7 @@ package com.assistant.cook.service.impl;
 
 import com.assistant.cook.common.service.BaseService;
 import com.assistant.cook.common.exception.BusinessException;
-import com.assistant.cook.common.constant.CommonStatus;
+import com.assistant.cook.common.constant.CommonStatusConstants;
 import com.assistant.cook.errorcode.DictErrorCode;
 import com.assistant.cook.entity.DictTypeDO;
 import com.assistant.cook.mapper.DictTypeMapper;
@@ -23,7 +23,7 @@ public class DictTypeServiceImpl extends BaseService<DictTypeMapper, DictTypeDO>
         }
         DictTypeDO type = mapper.selectOne(new LambdaQueryWrapper<DictTypeDO>()
                 .eq(DictTypeDO::getCode, typeCode));
-        return type == null || type.getStatus() == null || type.getStatus() != CommonStatus.ENABLED ? null : type;
+        return type == null || type.getStatus() == null || type.getStatus() != CommonStatusConstants.ENABLED ? null : type;
     }
 
     @Override

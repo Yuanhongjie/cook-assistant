@@ -2,6 +2,7 @@ package com.assistant.cook.common.exception;
 
 import com.assistant.cook.common.result.ApiResponse;
 import com.assistant.cook.common.result.CommonErrorCode;
+import com.assistant.cook.errorcode.FileErrorCode;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -69,6 +72,20 @@ public class GlobalExceptionHandler {
     public ApiResponse<Void> handleMissingParameter(MissingServletRequestParameterException e) {
         log.warn("缺少请求参数: {}", e.getParameterName());
         return ApiResponse.fail(CommonErrorCode.BAD_REQUEST, "缺少必填参数:" + e.getParameterName());
+    }
+
+    /** multipart 请求缺失必填 part(如上传未带 file 字段) */
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ApiResponse<Void> handleMissingRequestPart(MissingServletRequestPartException e) {
+        log.warn("缺少请求 part: {}", e.getRequestPartName());
+        return ApiResponse.fail(CommonErrorCode.BAD_REQUEST, "缺少必填参数:" + e.getRequestPartName());
+    }
+
+    /** 上传文件超过大小上限:容器在 multipart 解析阶段抛出,映射文件模块业务码 */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ApiResponse<Void> handleMaxUploadSize(MaxUploadSizeExceededException e) {
+        log.warn("上传文件超过大小上限: {}", e.getMessage());
+        return ApiResponse.fail(FileErrorCode.FILE_TOO_LARGE);
     }
 
     /** 请求参数类型不匹配(如数字参数传了非数字) */
