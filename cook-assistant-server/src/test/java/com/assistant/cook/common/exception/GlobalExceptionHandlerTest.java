@@ -18,7 +18,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -147,5 +152,23 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(415))
                 .andExpect(jsonPath("$.message").value("请求 Content-Type 不支持"));
+    }
+
+    @Test
+    void maxUploadSizeMapsTo80002() {
+        // multipart 超限在容器解析阶段抛出,MockMvc 无法便捷构造,直接 new 异常调 handler 验证映射
+        ApiResponse<Void> response = new GlobalExceptionHandler()
+                .handleMaxUploadSize(new MaxUploadSizeExceededException(10 * 1024 * 1024));
+        assertEquals(80002, response.getCode());
+        assertEquals("超过大小限制", response.getMessage());
+        assertNull(response.getData());
+    }
+
+    @Test
+    void missingPartMapsTo400() {
+        ApiResponse<Void> response = new GlobalExceptionHandler()
+                .handleMissingRequestPart(new MissingServletRequestPartException("file"));
+        assertEquals(400, response.getCode());
+        assertTrue(response.getMessage().contains("file"));
     }
 }
