@@ -50,7 +50,7 @@ class FileControllerTest {
         mockMvc.perform(withAuth(uploadRequest()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
-                .andExpect(jsonPath("$.data.id").value(101))
+                .andExpect(jsonPath("$.data.fileId").value(101))
                 .andExpect(jsonPath("$.data.url").value("http://localhost:8090/files/recipe/cover.jpg"))
                 .andExpect(jsonPath("$.data.visibility").value("public"))
                 .andExpect(jsonPath("$.data.contentType").value("image/jpeg"))

@@ -94,7 +94,7 @@ class FileServiceImplTest {
         assertEquals(1, row.getStorageType(), "本地存储落库 storage_type 应为 1");
         assertEquals("recipe_cover", row.getBizType(), "业务用途应原样落库");
         assertEquals(9L, row.getCreateBy(), "create_by 应取当前登录用户 id");
-        assertEquals(row.getId(), resp.id(), "响应 id 应为落库主键");
+        assertEquals(row.getId(), resp.fileId(), "响应 id 应为落库主键");
         assertEquals(PUBLIC_BASE_URL + "/" + key, resp.url(), "响应 url 应为存储实现拼接的直链");
         assertEquals("public", resp.visibility(), "响应 visibility 应为策略字符串");
         assertEquals("image/jpeg", resp.contentType(), "响应 contentType 应为魔数判定值");
@@ -110,7 +110,7 @@ class FileServiceImplTest {
         assertNotNull(row, "按对象键应能在库中查到元数据行");
         assertEquals(2, row.getVisibility(), "私有上传落库 visibility 应为 2");
         assertNull(resp.url(), "私有文件上传响应的 url 应为 null,直链仅公开文件提供");
-        assertEquals(resp.id(), row.getId(), "响应 id 应为落库主键");
+        assertEquals(resp.fileId(), row.getId(), "响应 id 应为落库主键");
     }
     @Test
     void uploadEmptyFileThrows80001() {
@@ -192,13 +192,13 @@ class FileServiceImplTest {
     @Test
     void publicUrlReturnsNullForPrivateAndMissing() {
         FileUploadRespDTO resp = fileService.upload(fakeJpg(), "user_avatar", "private");
-        assertNull(fileService.publicUrl(resp.id()), "私有文件直链应为 null");
+        assertNull(fileService.publicUrl(resp.fileId()), "私有文件直链应为 null");
         assertNull(fileService.publicUrl(999_999L), "不存在文件的直链应为 null");
     }
     @Test
     void publicUrlsMapsEveryRequestedId() {
-        Long publicId = fileService.upload(fakeJpg(), "recipe_cover", "public").id();
-        Long privateId = fileService.upload(fakeJpg(), "user_avatar", "private").id();
+        Long publicId = fileService.upload(fakeJpg(), "recipe_cover", "public").fileId();
+        Long privateId = fileService.upload(fakeJpg(), "user_avatar", "private").fileId();
         Long missingId = 999_999L;
         Map<Long, String> urls = fileService.publicUrls(List.of(publicId, privateId, missingId));
         assertEquals(List.of(publicId, privateId, missingId), List.copyOf(urls.keySet()),
@@ -211,7 +211,7 @@ class FileServiceImplTest {
     @Test
     void downloadPublicReturnsPublicUrlDecision() {
         FileUploadRespDTO resp = fileService.upload(fakeJpg(), "recipe_cover", "public");
-        FileDownloadDecisionDTO decision = fileService.download(resp.id());
+        FileDownloadDecisionDTO decision = fileService.download(resp.fileId());
         assertEquals("image/jpeg", decision.contentType(), "下载决策应携带魔数判定内容类型");
         assertEquals("cover.jpg", decision.originalName(), "下载决策应携带落库原始文件名");
         assertEquals(PUBLIC_BASE_URL + "/" + recordingStorage.storedKeys.get(0), decision.target().value(),
@@ -222,7 +222,7 @@ class FileServiceImplTest {
     @Test
     void downloadPrivateByOwnerReturnsProtectedTarget() {
         FileUploadRespDTO resp = fileService.upload(fakeJpg(), "user_avatar", "private");
-        FileDownloadDecisionDTO decision = fileService.download(resp.id());
+        FileDownloadDecisionDTO decision = fileService.download(resp.fileId());
         assertNotNull(decision.target(), "上传人取私有文件应拿到受保护下载目标");
         assertEquals(DownloadTargetTypeEnums.X_ACCEL_REDIRECT, decision.target().type(),
                 "本地存储私有文件应走 X-Accel-Redirect");
@@ -233,7 +233,7 @@ class FileServiceImplTest {
     void downloadPrivateByOtherThrows80008() {
         FileUploadRespDTO resp = fileService.upload(fakeJpg(), "user_avatar", "private");
         UserContext.set(new UserContext.LoginUser(8L, null));
-        BusinessException ex = assertThrows(BusinessException.class, () -> fileService.download(resp.id()),
+        BusinessException ex = assertThrows(BusinessException.class, () -> fileService.download(resp.fileId()),
                 "非上传人取私有文件应抛 FILE_ACCESS_DENIED");
         assertEquals(80008, ex.getCode(), "无权访问错误码应为 80008");
     }
@@ -246,8 +246,8 @@ class FileServiceImplTest {
     @Test
     void downloadLogicalDeletedThrows80009() {
         FileUploadRespDTO resp = fileService.upload(fakeJpg(), "recipe_cover", "public");
-        fileMetaMapper.deleteById(resp.id());
-        BusinessException ex = assertThrows(BusinessException.class, () -> fileService.download(resp.id()),
+        fileMetaMapper.deleteById(resp.fileId());
+        BusinessException ex = assertThrows(BusinessException.class, () -> fileService.download(resp.fileId()),
                 "已逻辑删除文件应抛 FILE_NOT_FOUND");
         assertEquals(80009, ex.getCode(), "逻辑删除后错误码应为 80009");
     }
@@ -263,7 +263,7 @@ class FileServiceImplTest {
     @Test
     void publicUrlsIgnoreStorageTypeColumn() {
         Long dirtyId = insertDirtyStorageTypeRow();
-        Long goodId = fileService.upload(fakeJpg(), "recipe_cover", "public").id();
+        Long goodId = fileService.upload(fakeJpg(), "recipe_cover", "public").fileId();
         Map<Long, String> urls = fileService.publicUrls(List.of(dirtyId, goodId));
         assertEquals(PUBLIC_BASE_URL + "/public/dirty/00/dirty.jpg", urls.get(dirtyId),
                 "storage_type 列不参与直链解析,脏行也按当前存储实现出 URL");

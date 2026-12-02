@@ -1,4 +1,4 @@
-package com.assistant.cook.common.config;
+package com.assistant.cook.config;
 
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;

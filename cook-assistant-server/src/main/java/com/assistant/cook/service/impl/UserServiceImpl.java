@@ -1,6 +1,6 @@
 package com.assistant.cook.service.impl;
 
-import com.assistant.cook.common.constant.CommonStatus;
+import com.assistant.cook.common.constant.CommonStatusConstants;
 import com.assistant.cook.common.service.BaseService;
 import com.assistant.cook.entity.UserDO;
 import com.assistant.cook.mapper.UserMapper;
@@ -27,7 +27,7 @@ public class UserServiceImpl extends BaseService<UserMapper, UserDO> implements 
     public UserDO createWechatDefaultUser() {
         UserDO user = new UserDO();
         user.setNickname(DEFAULT_WECHAT_NICKNAME);
-        user.setStatus(CommonStatus.ENABLED);
+        user.setStatus(CommonStatusConstants.ENABLED);
         mapper.insert(user);
         return user;
     }

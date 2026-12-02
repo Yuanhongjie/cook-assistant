@@ -35,13 +35,13 @@ class FileDownloadControllerTest {
     private FileService fileService;
     @Autowired
     private JwtTokenProvider jwtTokenProvider;
-    /** /file/{id}/download 不在白名单,带鉴权请求统一携带合法 token 以通过登录拦截器 */
+    /** /file/{fileId}/download 不在白名单,带鉴权请求统一携带合法 token 以通过登录拦截器 */
     private MockHttpServletRequestBuilder withAuth(MockHttpServletRequestBuilder builder) {
         return builder.header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtTokenProvider.createToken(1L, 2L));
     }
     @Test
     void downloadWithoutTokenReturns401() throws Exception {
-        mockMvc.perform(get("/file/{id}/download", FILE_ID))
+        mockMvc.perform(get("/file/{fileId}/download", FILE_ID))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(401))
                 .andExpect(jsonPath("$.data").isEmpty());
@@ -50,7 +50,7 @@ class FileDownloadControllerTest {
     void downloadDeniedReturns80008() throws Exception {
         given(fileService.download(FILE_ID))
                 .willThrow(new BusinessException(FileErrorCode.FILE_ACCESS_DENIED));
-        mockMvc.perform(withAuth(get("/file/{id}/download", FILE_ID)))
+        mockMvc.perform(withAuth(get("/file/{fileId}/download", FILE_ID)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(80008))
                 .andExpect(jsonPath("$.message").value("无权访问该私有文件"))
@@ -60,7 +60,7 @@ class FileDownloadControllerTest {
     void downloadMissingReturns80009() throws Exception {
         given(fileService.download(FILE_ID))
                 .willThrow(new BusinessException(FileErrorCode.FILE_NOT_FOUND));
-        mockMvc.perform(withAuth(get("/file/{id}/download", FILE_ID)))
+        mockMvc.perform(withAuth(get("/file/{fileId}/download", FILE_ID)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(80009))
                 .andExpect(jsonPath("$.message").value("文件不存在或已删除"))
@@ -71,7 +71,7 @@ class FileDownloadControllerTest {
         given(fileService.download(FILE_ID)).willReturn(new FileDownloadDecisionDTO(
                 "image/jpeg", "cover.jpg",
                 new DownloadTargetDTO(DownloadTargetTypeEnums.REDIRECT, "https://cdn.example.com/recipe/cover.jpg")));
-        mockMvc.perform(withAuth(get("/file/{id}/download", FILE_ID)))
+        mockMvc.perform(withAuth(get("/file/{fileId}/download", FILE_ID)))
                 .andExpect(status().isFound())
                 .andExpect(header().string(HttpHeaders.LOCATION, "https://cdn.example.com/recipe/cover.jpg"));
     }
@@ -82,7 +82,7 @@ class FileDownloadControllerTest {
                 "image/jpeg", "cover.jpg",
                 new DownloadTargetDTO(DownloadTargetTypeEnums.REDIRECT,
                         "http://minio.local:9000/cook/private/a.jpg?X-Amz-Signature=abc")));
-        mockMvc.perform(withAuth(get("/file/{id}/download", FILE_ID)))
+        mockMvc.perform(withAuth(get("/file/{fileId}/download", FILE_ID)))
                 .andExpect(status().isFound())
                 .andExpect(header().string(HttpHeaders.LOCATION,
                         "http://minio.local:9000/cook/private/a.jpg?X-Amz-Signature=abc"));
@@ -92,7 +92,7 @@ class FileDownloadControllerTest {
         given(fileService.download(FILE_ID)).willReturn(new FileDownloadDecisionDTO(
                 "image/jpeg", "晚餐食谱.jpg",
                 new DownloadTargetDTO(DownloadTargetTypeEnums.X_ACCEL_REDIRECT, "/_protected/recipe/cover.jpg")));
-        mockMvc.perform(withAuth(get("/file/{id}/download", FILE_ID)))
+        mockMvc.perform(withAuth(get("/file/{fileId}/download", FILE_ID)))
                 .andExpect(status().isOk())
                 .andExpect(header().string("X-Accel-Redirect", "/_protected/recipe/cover.jpg"))
                 .andExpect(header().string(HttpHeaders.CONTENT_TYPE, "image/jpeg"))
@@ -106,7 +106,7 @@ class FileDownloadControllerTest {
         given(fileService.download(FILE_ID)).willReturn(new FileDownloadDecisionDTO(
                 "application/pdf", null,
                 new DownloadTargetDTO(DownloadTargetTypeEnums.X_ACCEL_REDIRECT, "/_protected/recipe/doc.pdf")));
-        mockMvc.perform(withAuth(get("/file/{id}/download", FILE_ID)))
+        mockMvc.perform(withAuth(get("/file/{fileId}/download", FILE_ID)))
                 .andExpect(status().isOk())
                 .andExpect(header().string("X-Accel-Redirect", "/_protected/recipe/doc.pdf"))
                 .andExpect(header().doesNotExist(HttpHeaders.CONTENT_DISPOSITION))
@@ -118,7 +118,7 @@ class FileDownloadControllerTest {
         given(fileService.download(FILE_ID)).willReturn(new FileDownloadDecisionDTO(
                 "image/jpeg", "菜 谱.jpg",
                 new DownloadTargetDTO(DownloadTargetTypeEnums.X_ACCEL_REDIRECT, "/_protected/recipe/spaced.jpg")));
-        mockMvc.perform(withAuth(get("/file/{id}/download", FILE_ID)))
+        mockMvc.perform(withAuth(get("/file/{fileId}/download", FILE_ID)))
                 .andExpect(status().isOk())
                 .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
                         "attachment; filename*=UTF-8''%E8%8F%9C%20%E8%B0%B1.jpg"));

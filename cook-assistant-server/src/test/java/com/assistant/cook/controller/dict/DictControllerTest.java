@@ -53,7 +53,7 @@ class DictControllerTest {
         mockMvc.perform(get("/dict/data").param("type", "ingredient_unit"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
-                .andExpect(jsonPath("$.data[0].id").value(501))
+                .andExpect(jsonPath("$.data[0].dictDataId").value(501))
                 .andExpect(jsonPath("$.data[0].code").value("g"))
                 .andExpect(jsonPath("$.data[0].name").value("克"))
                 .andExpect(jsonPath("$.data[0].parentId").value(0))

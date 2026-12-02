@@ -114,8 +114,8 @@ public class FileServiceImpl extends BaseService<FileMetaMapper, FileMetaDO> imp
         Map<Long, FileMetaDO> metaById = mapper.selectBatchIds(fileIds).stream()
                 .collect(Collectors.toMap(FileMetaDO::getId, Function.identity()));
         Map<Long, String> urls = new LinkedHashMap<>();
-        for (Long id : fileIds) {
-            urls.put(id, toPublicUrl(metaById.get(id)));
+        for (Long fileId : fileIds) {
+            urls.put(fileId, toPublicUrl(metaById.get(fileId)));
         }
         return urls;
     }

@@ -1,5 +1,7 @@
 package com.assistant.cook.common.result;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * 统一返回体:所有 REST 接口的出参均包装为本结构。
  *
@@ -8,15 +10,19 @@ package com.assistant.cook.common.result;
  *
  * @param <T> 业务数据类型
  */
+@Schema(description = "统一返回体:HTTP 恒为 200,成败由 code 区分")
 public class ApiResponse<T> {
 
     /** 业务码:0 成功,非 0 失败 */
+    @Schema(description = "业务码:0 成功,非 0 为失败,取值见各模块错误码段位")
     private int code;
 
     /** 提示文案 */
+    @Schema(description = "提示文案")
     private String message;
 
     /** 业务数据,失败时一般为 null */
+    @Schema(description = "业务数据,失败时一般为 null")
     private T data;
 
     public ApiResponse() {
