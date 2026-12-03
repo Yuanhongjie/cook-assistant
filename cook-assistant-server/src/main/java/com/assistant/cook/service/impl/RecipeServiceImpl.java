@@ -13,7 +13,6 @@ import com.assistant.cook.entity.RecipeDO;
 import com.assistant.cook.entity.RecipeIngredientDO;
 import com.assistant.cook.entity.RecipeStepDO;
 import com.assistant.cook.entity.RecipeToolDO;
-import com.assistant.cook.entity.UserDO;
 import com.assistant.cook.enums.RecipeStatusEnums;
 import com.assistant.cook.errorcode.RecipeErrorCode;
 import com.assistant.cook.mapper.RecipeMapper;
@@ -22,7 +21,7 @@ import com.assistant.cook.service.RecipeStepService;
 import com.assistant.cook.service.RecipeTagService;
 import com.assistant.cook.service.RecipeToolService;
 import com.assistant.cook.service.RecipeService;
-import com.assistant.cook.service.UserService;
+import com.assistant.cook.service.UserIdentityService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Service;
@@ -59,16 +58,16 @@ public class RecipeServiceImpl extends BaseService<RecipeMapper, RecipeDO> imple
 
     private final RecipeTagService tagService;
 
-    private final UserService userService;
+    private final UserIdentityService userIdentityService;
 
     public RecipeServiceImpl(RecipeIngredientService ingredientService, RecipeToolService toolService,
                              RecipeStepService stepService, RecipeTagService tagService,
-                             UserService userService) {
+                             UserIdentityService userIdentityService) {
         this.ingredientService = ingredientService;
         this.toolService = toolService;
         this.stepService = stepService;
         this.tagService = tagService;
-        this.userService = userService;
+        this.userIdentityService = userIdentityService;
     }
 
     @Override
@@ -264,22 +263,17 @@ public class RecipeServiceImpl extends BaseService<RecipeMapper, RecipeDO> imple
         return new PageRespDTO<>(items, page.getTotal(), page.getCurrent(), page.getSize());
     }
 
-    /** 批量解析作者昵称;作者已删除时映射值为 null */
+    /** 批量解析作者展示昵称(取作者默认身份昵称);作者无启用身份时映射值为 null */
     private Map<Long, String> nicknames(Collection<Long> userIds) {
         List<Long> distinct = userIds.stream().filter(java.util.Objects::nonNull).distinct().toList();
         if (distinct.isEmpty()) {
             return Map.of();
         }
-        return userService.findByIds(distinct).stream()
-                .collect(Collectors.toMap(UserDO::getId, UserDO::getNickname, (a, b) -> a));
+        return userIdentityService.mapNicknameByUserIds(distinct);
     }
 
     private String nicknameOf(Long userId) {
-        if (userId == null) {
-            return null;
-        }
-        UserDO user = userService.findById(userId);
-        return user == null ? null : user.getNickname();
+        return userIdentityService.nicknameOf(userId);
     }
 
 
