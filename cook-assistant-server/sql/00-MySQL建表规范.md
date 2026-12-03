@@ -43,11 +43,11 @@
 | `id` | `BIGINT UNSIGNED` | `AUTO_INCREMENT` 主键 | 单体应用足够;若未来分库分表再引入分布式 ID,不提前过度设计 |
 | `create_time` | `DATETIME` | `NOT NULL DEFAULT CURRENT_TIMESTAMP` | 创建时间 |
 | `update_time` | `DATETIME` | `NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` | 更新时间 |
-| `create_by` | `BIGINT UNSIGNED` | `NULL`(多人协作写入、属主判定类表可 `NOT NULL`) | 创建操作者标识(语义由业务场景定义,不限定为用户 id);系统初始化 / 自助创建场景可为空 |
-| `update_by` | `BIGINT UNSIGNED` | `NULL` | 最后修改操作者标识(语义由业务场景定义,不限定为用户 id) |
+| `create_by` | `BIGINT UNSIGNED` | `NOT NULL` | 创建操作者标识(语义由业务场景定义,不限定为用户 id);初始化数据由脚本显式指定 |
+| `update_by` | `BIGINT UNSIGNED` | `NOT NULL` | 最后修改操作者标识(语义由业务场景定义,不限定为用户 id) |
 | `is_deleted` | `TINYINT(1)` | `NOT NULL DEFAULT 0` | 逻辑删除标记 |
 
-说明:`create_by` / `update_by` 的值由应用层维护(insert 双填、update 填 `update_by`),取值语义由业务场景定义、不限定为用户 id,不设数据库默认值;只创建型表(继承 CreateBaseDO,如纯关联表 user_role)按取舍只加 `create_by`,纯 id 表可全不加。可选项:`version`(`INT`,存在并发覆盖风险的表加,如订单状态流转)。
+说明:审计字段(`create_time` / `update_time` / `create_by` / `update_by` / `is_deleted`)凡在表中定义,一律 `NOT NULL`。`create_by` / `update_by` 的值由应用层维护(insert 双填、update 填 `update_by`),取值语义由业务场景定义、不限定为用户 id,不设数据库默认值;初始化 / 种子数据同样必须显式写入操作者值(如 `0` 表示系统)。只创建型表(继承 CreateBaseDO,如纯关联表)按取舍只加 `create_by`,纯 id 表可全不加。可选项:`version`(`INT`,存在并发覆盖风险的表加,如订单状态流转)。
 
 ### 3.2 主键与关联
 
@@ -122,7 +122,7 @@ CREATE TABLE IF NOT EXISTS article (
    - **配置类数据同样必须记录**:字典、枚举映射、初始账号等基础数据的写入,必须以 `data` 脚本落版本目录,禁止只在应用代码或手工执行中体现、不留脚本;
    - **配置类 SQL 必须显式声明 `id` 值**:`INSERT` 写明 `id` 及关联的 `xxx_id`(如 `INSERT INTO article_tag (id, name) VALUES (1, '家常')`),保证各环境数据完全一致;**禁止不带 `id` 依赖自增、禁止依赖应用层雪花 id 生成**;建议配置数据使用固定小号段(如 ≤ 10000)与业务数据区分。业务运行期数据由应用正常生成 id,不受此限;
    - 编号为两位递增序号(01、02…),在版本目录内从 01 起递增、不复用;
-   - 描述见名知义,推荐小写英文,如 `01-ddl-create-user-table.sql`、`02-data-init-admin-user.sql`;
+   - 描述见名知义,**用中文**,如 `01-ddl-创建用户表.sql`、`05-data-初始化角色数据.sql`;
    - **脚本文件内禁止文件级注释**:文件头说明、作者、日期、变更说明等一律不写——脚本的编号、类型、描述由文件名唯一承载;表 / 字段的 `COMMENT` 子句不受此限,行内 `--` 注释仅限确有必要处(如说明初始化数据的前置条件)。
 
    (如后续接入 Flyway 等迁移工具,需按工具要求统一重命名,届时批量处理。)
