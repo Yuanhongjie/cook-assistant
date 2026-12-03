@@ -1,6 +1,6 @@
 package com.assistant.cook.entity;
 
-import com.assistant.cook.common.entity.BaseDO;
+import com.assistant.cook.common.entity.AuditBaseDO;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,17 +11,11 @@ import lombok.Setter;
 @Getter
 @Setter
 @TableName("recipe_tag")
-public class RecipeTagDO extends BaseDO {
+public class RecipeTagDO extends AuditBaseDO {
 
     /** 菜谱 recipe.id */
     private Long recipeId;
 
     /** 标签 dict_data.id */
     private Long dictDataId;
-
-    /** 创建人 user.id */
-    private Long createBy;
-
-    /** 最后修改人 user.id */
-    private Long updateBy;
 }

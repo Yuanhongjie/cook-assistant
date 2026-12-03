@@ -1,6 +1,6 @@
 package com.assistant.cook.entity;
 
-import com.assistant.cook.common.entity.BaseDO;
+import com.assistant.cook.common.entity.AuditBaseDO;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @TableName("recipe")
-public class RecipeDO extends BaseDO {
+public class RecipeDO extends AuditBaseDO {
 
     /** 标题 */
     private String title;
@@ -44,10 +44,4 @@ public class RecipeDO extends BaseDO {
 
     /** 首次发布时间;草稿为 null */
     private LocalDateTime publishTime;
-
-    /** 创建人(作者)user.id;属主判定依据 */
-    private Long createBy;
-
-    /** 最后修改人 user.id */
-    private Long updateBy;
 }

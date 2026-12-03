@@ -1,6 +1,6 @@
 package com.assistant.cook.entity;
 
-import com.assistant.cook.common.entity.BaseDO;
+import com.assistant.cook.common.entity.AuditBaseDO;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,7 +11,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @TableName("recipe_tool")
-public class RecipeToolDO extends BaseDO {
+public class RecipeToolDO extends AuditBaseDO {
 
     /** 所属菜谱 recipe.id */
     private Long recipeId;
@@ -24,10 +24,4 @@ public class RecipeToolDO extends BaseDO {
 
     /** 展示序号,从 1 递增 */
     private Integer sortNo;
-
-    /** 创建人 user.id */
-    private Long createBy;
-
-    /** 最后修改人 user.id */
-    private Long updateBy;
 }

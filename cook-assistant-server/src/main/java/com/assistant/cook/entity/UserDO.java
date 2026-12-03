@@ -1,7 +1,7 @@
 package com.assistant.cook.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.assistant.cook.common.entity.BaseDO;
+import com.assistant.cook.common.entity.AuditBaseDO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @TableName("user")
 @Getter
 @Setter
-public class UserDO extends BaseDO {
+public class UserDO extends AuditBaseDO {
 
     /** 登录名,账号密码登录用;微信注册未设用户名时为空 */
     private String username;
