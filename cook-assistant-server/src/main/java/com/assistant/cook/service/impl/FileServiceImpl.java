@@ -86,6 +86,7 @@ public class FileServiceImpl extends BaseService<FileMetaMapper, FileMetaDO> imp
         }
         meta.setBizType(biz.code());
         meta.setCreateBy(UserContext.requireUserId());
+        meta.setUpdateBy(UserContext.requireUserId());
         try {
             mapper.insert(meta);
         } catch (DataAccessException e) {
