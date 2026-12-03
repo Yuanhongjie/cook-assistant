@@ -26,7 +26,9 @@ public abstract class BaseService<M extends BaseMapper<T>, T extends BaseDO> {
     protected M mapper;
 
     /**
-     * @description 按 id 查记录,不存在(含已逻辑删除,@TableLogic 自动过滤)时抛业务异常
+     * @description 按 id 查记录,不存在时抛业务异常。DO 继承 AuditBaseDO 时,
+     *              已逻辑删除的记录由 @TableLogic 自动过滤,同样视为不存在
+     *              (只创建型表 DO 继承 CreateBaseDO,无逻辑删除语义,仅按物理存在判断)
      * @param id       主键
      * @param notFound 未命中时抛出的错误码(如各模块 ErrorCode 枚举中的"不存在")
      * @return 命中的记录,必非空
@@ -41,7 +43,8 @@ public abstract class BaseService<M extends BaseMapper<T>, T extends BaseDO> {
 
     /**
      * @description 按 id 查记录,不做兜底断言
-     * @return 记录;不存在或已逻辑删除时为 null
+     * @return 记录;不存在时为 null。DO 继承 AuditBaseDO 时,
+     *         已逻辑删除的记录由 @TableLogic 自动过滤,同样返回 null
      */
     protected T findById(Long id) {
         return mapper.selectById(id);

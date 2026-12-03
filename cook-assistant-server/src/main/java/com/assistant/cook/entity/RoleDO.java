@@ -1,7 +1,7 @@
 package com.assistant.cook.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.assistant.cook.common.entity.BaseDO;
+import com.assistant.cook.common.entity.AuditBaseDO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,7 +11,7 @@ import lombok.Setter;
 @TableName("role")
 @Getter
 @Setter
-public class RoleDO extends BaseDO {
+public class RoleDO extends AuditBaseDO {
 
     /** 角色编码,如 user、admin */
     private String code;

@@ -1,7 +1,7 @@
 package com.assistant.cook.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.assistant.cook.common.entity.BaseDO;
+import com.assistant.cook.common.entity.AuditBaseDO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,7 +11,7 @@ import lombok.Setter;
 @TableName("user_wechat")
 @Getter
 @Setter
-public class UserWechatDO extends BaseDO {
+public class UserWechatDO extends AuditBaseDO {
 
     /** 用户 user.id(逻辑关联,无外键) */
     private Long userId;

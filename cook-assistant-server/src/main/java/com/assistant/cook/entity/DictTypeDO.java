@@ -1,7 +1,7 @@
 package com.assistant.cook.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.assistant.cook.common.entity.BaseDO;
+import com.assistant.cook.common.entity.AuditBaseDO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,7 +11,7 @@ import lombok.Setter;
 @TableName("dict_type")
 @Getter
 @Setter
-public class DictTypeDO extends BaseDO {
+public class DictTypeDO extends AuditBaseDO {
 
     /** 类型编码,全局唯一 */
     private String code;

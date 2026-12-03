@@ -11,7 +11,7 @@
  * - /auth/login 返回体改造:仅 token(现在是 token + 用户信息一体)
  * - 用户信息接口路径待定(暂用 GET /user/info)
  */
-const { setRelogin } = require('../api/request')
+const { setRelogin, beginBypassQueue, endBypassQueue } = require('../api/request')
 const authApi = require('../api/auth')
 const authCache = require('../store/auth')
 const userStore = require('../store/user')
@@ -33,6 +33,9 @@ function login() {
           reject(new Error('wx.login 未返回 code'))
           return
         }
+        // 登录接口本身豁免全局排队:重登正是为了让队列放行,自身若被拦下会等一个
+        // 由本次登录才能触发的放行,形成自锁
+        beginBypassQueue()
         authApi.login(res.code)
           .then(data => {
             const token = typeof data === 'string' ? data : data && data.token
@@ -44,6 +47,7 @@ function login() {
             resolve(token)
           })
           .catch(reject)
+          .finally(endBypassQueue)
       },
       fail: reject
     })
@@ -55,11 +59,16 @@ function login() {
  * @returns {Promise<Object>} 用户信息
  */
 function fetchUserInfo() {
+  // 同 login:用户信息接口是重登流程的一环,豁免全局排队
+  beginBypassQueue()
   return authApi.getUserInfo().then(info => {
     userStore.setUserInfo(info)
     return info
-  })
+  }).finally(endBypassQueue)
 }
+
+/** 进行中的单飞登录 Promise;完成或失败后清空 */
+let loginPromise = null
 
 /**
  * 完整流程:确保已登录 + 已有用户信息,供页面启动时 await
@@ -73,9 +82,14 @@ function ensureLoggedIn() {
     // 有 token 无资料:只补步骤 2
     return fetchUserInfo().then(userInfo => ({ token, userInfo }))
   }
-  return login()
-    .then(fetchUserInfo)
-    .then(userInfo => ({ token: authCache.getToken(), userInfo }))
+  // 单飞:并发调用复用同一次登录,避免多个 401 同时触发多个 wx.login + /auth/login
+  if (!loginPromise) {
+    loginPromise = login()
+      .then(fetchUserInfo)
+      .then(userInfo => ({ token: authCache.getToken(), userInfo }))
+      .finally(() => { loginPromise = null })
+  }
+  return loginPromise
 }
 
 /** 退出/过期时清理登录态:token(auth 模块)+ 用户信息(user 模块) */

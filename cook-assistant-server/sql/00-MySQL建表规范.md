@@ -43,9 +43,11 @@
 | `id` | `BIGINT UNSIGNED` | `AUTO_INCREMENT` 主键 | 单体应用足够;若未来分库分表再引入分布式 ID,不提前过度设计 |
 | `create_time` | `DATETIME` | `NOT NULL DEFAULT CURRENT_TIMESTAMP` | 创建时间 |
 | `update_time` | `DATETIME` | `NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` | 更新时间 |
+| `create_by` | `BIGINT UNSIGNED` | `NULL`(多人协作写入、属主判定类表可 `NOT NULL`) | 创建操作者标识(语义由业务场景定义,不限定为用户 id);系统初始化 / 自助创建场景可为空 |
+| `update_by` | `BIGINT UNSIGNED` | `NULL` | 最后修改操作者标识(语义由业务场景定义,不限定为用户 id) |
 | `is_deleted` | `TINYINT(1)` | `NOT NULL DEFAULT 0` | 逻辑删除标记 |
 
-可选项:`create_by` / `update_by`(`BIGINT UNSIGNED`,引用操作人 `user.id`,有多人协作写入的表加);`version`(`INT`,存在并发覆盖风险的表加,如订单状态流转)。
+说明:`create_by` / `update_by` 的值由应用层维护(insert 双填、update 填 `update_by`),取值语义由业务场景定义、不限定为用户 id,不设数据库默认值;只创建型表(继承 CreateBaseDO,如纯关联表 user_role)按取舍只加 `create_by`,纯 id 表可全不加。可选项:`version`(`INT`,存在并发覆盖风险的表加,如订单状态流转)。
 
 ### 3.2 主键与关联
 
@@ -102,7 +104,7 @@ CREATE TABLE IF NOT EXISTS article (
   summary     VARCHAR(255)    NULL     COMMENT '摘要',
   view_count  INT             NOT NULL DEFAULT 0 COMMENT '浏览数',
   status      TINYINT         NOT NULL DEFAULT 0 COMMENT '状态:0=草稿,1=已发布,2=下架',
-  creator_id  BIGINT UNSIGNED NOT NULL COMMENT '创建人 user.id(逻辑关联,无外键)',
+  creator_id  BIGINT UNSIGNED NOT NULL COMMENT '创建操作者标识(语义由业务场景定义)',
   publish_time DATETIME       NULL     COMMENT '发布时间',
   create_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   update_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
@@ -148,6 +150,6 @@ CREATE TABLE IF NOT EXISTS article (
 | `remark` | VARCHAR(255) | 备注 |
 | `count` / `num` / `minutes` | INT | 数量 / 编号 / 分钟数,单位写进注释 |
 | `create_time` / `update_time` | DATETIME | 创建 / 更新时间 |
-| `create_by` / `update_by` | BIGINT UNSIGNED | 操作人 user.id |
+| `create_by` / `update_by` | BIGINT UNSIGNED | 操作者标识(语义由业务场景定义) |
 | `is_deleted` | TINYINT(1) | 逻辑删除 |
 | `version` | INT | 乐观锁版本号 |
