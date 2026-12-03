@@ -29,4 +29,6 @@ public class FileMetaDO extends BaseDO {
     private Long createBy;
     /** 最后修改人 user.id;元数据上传后不改,先建列备用 */
     private Long updateBy;
+    /** 扩展属性 JSON 串,如 {"width":4032,"height":3024};键集合随文件类型开放,不作查询条件,无额外属性为 null */
+    private String extraAttributes;
 }

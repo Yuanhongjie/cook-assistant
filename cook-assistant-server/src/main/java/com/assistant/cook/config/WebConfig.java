@@ -17,8 +17,8 @@ import java.util.List;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-    /** 无需登录的白名单:登录接口与字典只读查询 */
-    private static final List<String> WHITELIST = List.of("/auth/**", "/dict/**");
+    /** 无需登录的白名单:登录接口、字典只读查询、已发布菜谱公开浏览(首页瀑布流) */
+    private static final List<String> WHITELIST = List.of("/auth/**", "/dict/**", "/recipe/page");
 
     /** 接口文档相关路径:仅在文档开关开启时并入白名单,生产关闭后这些路径仍走登录拦截 */
     private static final List<String> API_DOC_WHITELIST = List.of(

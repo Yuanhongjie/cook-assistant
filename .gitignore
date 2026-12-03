@@ -48,3 +48,8 @@ docs
 # docker compose 部署与本机覆盖文件(含环境相关配置,不入库)
 docker-compose.yml
 docker-compose.override.yml
+
+# 微信小程序
+cook-assistant-wx/project.private.config.json
+node_modules/
+miniprogram_npm/

@@ -1,0 +1,11 @@
+<view class="cover-box" style="padding-top: {{ratioPercent}}%;">
+  <image
+    wx:if="{{src}}"
+    class="img"
+    src="{{src}}"
+    mode="{{mode}}"
+    lazy-load
+    bind:load="onLoadEvent"
+    bind:error="onErrorEvent"
+  />
+</view>

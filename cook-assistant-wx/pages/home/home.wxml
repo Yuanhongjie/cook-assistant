@@ -1,0 +1,68 @@
+<view class="page">
+  <!-- 顶部搜索栏(静态占位,搜索功能后接) -->
+  <view class="search-bar">
+    <view class="search-box">
+      <text class="search-icon">🔍</text>
+      <text class="search-placeholder">搜索想吃的菜</text>
+    </view>
+  </view>
+
+  <!-- 双列瀑布流:接口数据,左右列交替分配 -->
+  <view class="waterfall" wx:if="{{left.length || right.length}}">
+    <view class="column">
+      <view class="card" wx:for="{{left}}" wx:key="recipeId" bindtap="goDetail" data-id="{{item.recipeId}}">
+        <view class="cover" style="background: {{item.coverStyle}};">
+          <home-cover class="cover-img" file-id="{{item.coverFileId}}" />
+        </view>
+        <view class="card-body">
+          <text class="title">{{item.title}}</text>
+          <text class="summary">{{item.summary}}</text>
+          <view class="meta">
+            <text class="author">{{item.author}}</text>
+            <view class="meta-right">
+              <text class="tag" wx:if="{{item.difficulty}}">{{item.difficulty}}</text>
+              <text class="minutes">{{item.minutes}}min</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="column">
+      <view class="card" wx:for="{{right}}" wx:key="recipeId" bindtap="goDetail" data-id="{{item.recipeId}}">
+        <view class="cover" style="background: {{item.coverStyle}};">
+          <home-cover class="cover-img" file-id="{{item.coverFileId}}" />
+        </view>
+        <view class="card-body">
+          <text class="title">{{item.title}}</text>
+          <text class="summary">{{item.summary}}</text>
+          <view class="meta">
+            <text class="author">{{item.author}}</text>
+            <view class="meta-right">
+              <text class="tag" wx:if="{{item.difficulty}}">{{item.difficulty}}</text>
+              <text class="minutes">{{item.minutes}}min</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载状态提示 -->
+  <view class="load-more" wx:if="{{left.length || right.length}}">
+    <text wx:if="{{loading}}">加载中…</text>
+    <text wx:elif="{{finished}}">— 没有更多了 —</text>
+  </view>
+
+  <!-- 空态 -->
+  <view class="state" wx:if="{{empty && !loadError}}">
+    <text class="state-icon">🍳</text>
+    <text class="state-text">还没有菜谱,下拉刷新试试</text>
+  </view>
+
+  <!-- 失败态 -->
+  <view class="state" wx:if="{{loadError}}">
+    <text class="state-icon">😵</text>
+    <text class="state-text">加载失败了</text>
+    <view class="state-btn" bindtap="onRetryTap">重新加载</view>
+  </view>
+</view>

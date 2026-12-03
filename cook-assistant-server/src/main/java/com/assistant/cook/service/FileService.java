@@ -1,12 +1,12 @@
 package com.assistant.cook.service;
 import com.assistant.cook.dto.file.FileDownloadDecisionDTO;
+import com.assistant.cook.dto.file.FileInfoRespDTO;
 import com.assistant.cook.dto.file.FileUploadRespDTO;
 import org.springframework.web.multipart.MultipartFile;
-import java.util.Collection;
-import java.util.Map;
 /**
- * 文件服务:上传编排(校验 → 生成对象键 → 写存储 → 落元数据 → 落库失败补偿)
- * 与公开直链解析、下载决策;文件内容真实格式以魔数判定为准,不信任扩展名与客户端 Content-Type。
+ * 文件服务:上传编排(校验 → 生成对象键 → 写存储 → 落元数据 → 落库失败补偿)与下载决策;
+ * 文件内容真实格式以魔数判定为准,不信任扩展名与客户端 Content-Type。
+ * 图片展示约定:业务方只持久化文件 id,出参不回传 URL,前端图片组件按 id 走下载端点加载。
  */
 public interface FileService {
     /**
@@ -19,20 +19,15 @@ public interface FileService {
      */
     FileUploadRespDTO upload(MultipartFile file, String bizType, String visibility);
     /**
-     * @description 取单个公开文件的直链 URL,按元数据行的存储类型分发解析
-     * @return 直链 URL;文件不存在或非公开时为 null
-     */
-    String publicUrl(Long fileId);
-    /**
-     * @description 批量取公开文件直链 URL,按元数据行的存储类型分发解析
-     * @param fileIds 文件 id 集合
-     * @return 每个入参 id 恰好一个条目且保持入参顺序;非公开或不存在文件的条目值为 null
-     */
-    Map<Long, String> publicUrls(Collection<Long> fileIds);
-    /**
      * @description 取文件下载决策:响应方式由 target.type 表达(REDIRECT 302 直链 / 预签名,X_ACCEL_REDIRECT 经 nginx 内部跳转),私有文件仅上传人可取
      * @return 下载决策
      * @throws BusinessException 80009 文件不存在或已逻辑删除;80008 非上传人访问私有文件
      */
     FileDownloadDecisionDTO download(Long fileId);
+    /**
+     * @description 取文件元信息:宽高来自上传时解析落库的扩展属性,供前端在下载文件内容前预先确定展示布局
+     * @return 文件元信息;非图片文件或无扩展属性时宽高为 null
+     * @throws BusinessException 80009 文件不存在或已逻辑删除
+     */
+    FileInfoRespDTO info(Long fileId);
 }

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "小厨助手",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "home-cover": "/components/home-cover/home-cover"
+  }
+}

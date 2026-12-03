@@ -1,0 +1,116 @@
+.page {
+  min-height: 100vh;
+  background: #f5f6f7;
+  padding-bottom: 60rpx;
+}
+.cover {
+  width: 100%;
+  height: 500rpx;
+}
+.content {
+  padding: 30rpx;
+}
+.title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #333;
+}
+.summary {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: #888;
+  line-height: 1.5;
+}
+
+/* 基本信息条 */
+.info-bar {
+  margin-top: 24rpx;
+  display: flex;
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 24rpx 0;
+}
+.info-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.info-num {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #e86b4c;
+}
+.info-label {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #999;
+}
+
+/* 标签 */
+.tags {
+  margin-top: 20rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.section {
+  margin-top: 30rpx;
+}
+.ingredient-group {
+  margin-bottom: 16rpx;
+}
+.group-name {
+  display: block;
+  font-size: 24rpx;
+  color: #e86b4c;
+  margin-bottom: 8rpx;
+}
+.ingredient-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.ingredient {
+  font-size: 26rpx;
+  color: #555;
+  background: #f7f8fa;
+  border-radius: 10rpx;
+  padding: 8rpx 18rpx;
+}
+
+/* 步骤 */
+.step {
+  display: flex;
+  margin-bottom: 24rpx;
+}
+.step-no {
+  flex-shrink: 0;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: #e86b4c;
+  color: #fff;
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 18rpx;
+}
+.step-body {
+  flex: 1;
+}
+.step-text {
+  display: block;
+  font-size: 28rpx;
+  color: #444;
+  line-height: 1.6;
+}
+.step-minutes {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #aaa;
+}

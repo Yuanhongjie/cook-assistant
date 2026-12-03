@@ -1,0 +1,21 @@
+/**
+ * 认证相关接口(路径为占位,待后端定稿):
+ * - 登录:调整后应只返回 token
+ * - 用户信息:后端从 token 解析 id 返回资料
+ *
+ * 注意:登录接口走 request 封装没有问题(/auth/** 在后端白名单,无需 token,
+ * buildHeader 里没 token 就不带 Authorization,不会形成依赖死结)。
+ */
+const { post, get } = require('./request')
+
+/** 微信登录:code 换 token(调整后 data 应为纯 token) */
+function login(code) {
+  return post('/auth/login', { code }, { silent: true })
+}
+
+/** 拉取当前用户信息(token 由 request 封装自动携带) */
+function getUserInfo() {
+  return get('/user/info', null, { silent: true })
+}
+
+module.exports = { login, getUserInfo }
