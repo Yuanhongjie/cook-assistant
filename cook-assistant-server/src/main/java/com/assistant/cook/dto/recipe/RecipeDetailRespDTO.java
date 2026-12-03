@@ -1,5 +1,7 @@
 package com.assistant.cook.dto.recipe;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -9,6 +11,7 @@ import java.util.List;
 public record RecipeDetailRespDTO(
         Long recipeId,
         String title,
+        @Schema(description = "封面访问 URL,由 file_id 解析,无封面为 null")
         String coverUrl,
         String summary,
         Integer defaultServing,
@@ -17,6 +20,7 @@ public record RecipeDetailRespDTO(
         Long categoryId,
         List<Long> tagIds,
         String tips,
+        @Schema(description = "菜谱状态:1 草稿,2 已发布")
         Integer status,
         LocalDateTime publishTime,
         String authorNickname,
@@ -32,7 +36,9 @@ public record RecipeDetailRespDTO(
     public record ToolView(String toolName) {
     }
 
-    /** 步骤视图:imageUrl 由 imageFileId 解析,查不到或非公开时为 null */
-    public record StepView(Integer stepNo, String description, String imageUrl, Integer minutes, String toolName) {
+    /** 步骤视图 */
+    public record StepView(Integer stepNo, String description,
+                           @Schema(description = "步骤图访问 URL,由 imageFileId 解析,查不到或非公开时为 null")
+                           String imageUrl, Integer minutes, String toolName) {
     }
 }
