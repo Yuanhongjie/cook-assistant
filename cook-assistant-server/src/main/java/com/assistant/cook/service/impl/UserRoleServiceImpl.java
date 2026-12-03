@@ -1,6 +1,5 @@
 package com.assistant.cook.service.impl;
 
-import com.assistant.cook.common.service.BaseService;
 import com.assistant.cook.entity.UserRoleDO;
 import com.assistant.cook.mapper.UserRoleMapper;
 import com.assistant.cook.service.UserRoleService;
@@ -11,9 +10,18 @@ import java.util.List;
 
 /**
  * 用户-角色关联服务实现。
+ *
+ * <p>UserRoleDO 为纯关联表实体(物理删除,不继承 BaseDO),不继承 BaseService,
+ * 直接注入 Mapper;CRUD 能力来自 UserRoleMapper 继承的 MyBatis-Plus BaseMapper。</p>
  */
 @Service
-public class UserRoleServiceImpl extends BaseService<UserRoleMapper, UserRoleDO> implements UserRoleService {
+public class UserRoleServiceImpl implements UserRoleService {
+
+    private final UserRoleMapper mapper;
+
+    public UserRoleServiceImpl(UserRoleMapper mapper) {
+        this.mapper = mapper;
+    }
 
     @Override
     public void bindRole(Long userId, Long roleId) {
