@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS dict_type (
   status      TINYINT         NOT NULL DEFAULT 1 COMMENT '状态:0=停用,1=启用',
   create_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   update_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  create_by   BIGINT UNSIGNED NOT NULL COMMENT '创建操作者标识(初始化数据由脚本显式指定)',
+  update_by   BIGINT UNSIGNED NOT NULL COMMENT '最后修改操作者标识',
   is_deleted  TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除:0=否,1=是',
   PRIMARY KEY (id),
   UNIQUE KEY uk_dict_type_code (code)
@@ -22,6 +24,8 @@ CREATE TABLE IF NOT EXISTS dict_data (
   status       TINYINT         NOT NULL DEFAULT 1 COMMENT '状态:0=停用,1=启用',
   create_time  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   update_time  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  create_by    BIGINT UNSIGNED NOT NULL COMMENT '创建操作者标识(初始化数据由脚本显式指定)',
+  update_by    BIGINT UNSIGNED NOT NULL COMMENT '最后修改操作者标识',
   is_deleted   TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '逻辑删除:0=否,1=是',
   PRIMARY KEY (id),
   UNIQUE KEY uk_dict_data_type_code (dict_type_id, code)
