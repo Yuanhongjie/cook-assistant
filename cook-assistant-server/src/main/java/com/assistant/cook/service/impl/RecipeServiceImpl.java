@@ -17,7 +17,6 @@ import com.assistant.cook.entity.UserDO;
 import com.assistant.cook.enums.RecipeStatusEnums;
 import com.assistant.cook.errorcode.RecipeErrorCode;
 import com.assistant.cook.mapper.RecipeMapper;
-import com.assistant.cook.service.FileService;
 import com.assistant.cook.service.RecipeIngredientService;
 import com.assistant.cook.service.RecipeStepService;
 import com.assistant.cook.service.RecipeTagService;
@@ -41,7 +40,7 @@ import java.util.stream.Collectors;
  * <p>实现要点:保存为整体覆盖语义——主表更新 + 四组明细在同一事务内全删全插
  * (逻辑删除走 @TableLogic,mapper.delete 实际为置 is_deleted=1 的 UPDATE);
  * 状态与发布时间不由保存接口触碰,只有 publish 方法推进状态机;
- * 图片不存 URL,详情与列表响应期经 FileService 批量解析访问地址。</p>
+ * 图片不存 URL,出参返回文件 id,由前端图片组件加载。</p>
  */
 @Service
 public class RecipeServiceImpl extends BaseService<RecipeMapper, RecipeDO> implements RecipeService {
@@ -60,18 +59,15 @@ public class RecipeServiceImpl extends BaseService<RecipeMapper, RecipeDO> imple
 
     private final RecipeTagService tagService;
 
-    private final FileService fileService;
-
     private final UserService userService;
 
     public RecipeServiceImpl(RecipeIngredientService ingredientService, RecipeToolService toolService,
                              RecipeStepService stepService, RecipeTagService tagService,
-                             FileService fileService, UserService userService) {
+                             UserService userService) {
         this.ingredientService = ingredientService;
         this.toolService = toolService;
         this.stepService = stepService;
         this.tagService = tagService;
-        this.fileService = fileService;
         this.userService = userService;
     }
 
@@ -151,17 +147,10 @@ public class RecipeServiceImpl extends BaseService<RecipeMapper, RecipeDO> imple
         List<RecipeStepDO> steps = stepService.listByRecipe(recipeId);
         List<Long> tagIds = tagService.listDictDataIds(recipeId);
 
-        List<Long> fileIds = new java.util.ArrayList<>();
-        if (recipe.getCoverFileId() != null) {
-            fileIds.add(recipe.getCoverFileId());
-        }
-        steps.stream().filter(s -> s.getImageFileId() != null).forEach(s -> fileIds.add(s.getImageFileId()));
-        Map<Long, String> urls = fileService.publicUrls(fileIds);
-
         String nickname = nicknameOf(recipe.getCreateBy());
         return new RecipeDetailRespDTO(
                 recipe.getId(), recipe.getTitle(),
-                recipe.getCoverFileId() == null ? null : urls.get(recipe.getCoverFileId()), recipe.getSummary(),
+                recipe.getCoverFileId(), recipe.getSummary(),
                 recipe.getDefaultServing(), recipe.getTotalMinutes(), recipe.getDifficultyId(),
                 recipe.getCategoryId(), tagIds, recipe.getTips(), recipe.getStatus(), recipe.getPublishTime(),
                 nickname,
@@ -169,8 +158,7 @@ public class RecipeServiceImpl extends BaseService<RecipeMapper, RecipeDO> imple
                         i.getName(), i.getAmount(), i.getUnitId(), i.getTypeId())).toList(),
                 tools.stream().map(t -> new RecipeDetailRespDTO.ToolView(t.getToolName())).toList(),
                 steps.stream().map(s -> new RecipeDetailRespDTO.StepView(
-                        s.getStepNo(), s.getDescription(),
-                        s.getImageFileId() == null ? null : urls.get(s.getImageFileId()),
+                        s.getStepNo(), s.getDescription(), s.getImageFileId(),
                         s.getMinutes(), s.getToolName())).toList());
     }
 
@@ -261,18 +249,14 @@ public class RecipeServiceImpl extends BaseService<RecipeMapper, RecipeDO> imple
         return recipe;
     }
 
-    /** 分页 DO 转列表摘要:批量解析封面 URL、标签与作者昵称,避免逐行查询 */
+    /** 分页 DO 转列表摘要:批量补标签与作者昵称,避免逐行查询;封面出参为文件 id,不解析 URL */
     private PageRespDTO<RecipeItemRespDTO> toItemPage(Page<RecipeDO> page) {
         List<RecipeDO> records = page.getRecords();
-        Map<Long, String> coverUrls = fileService.publicUrls(records.stream()
-                .map(RecipeDO::getCoverFileId)
-                .filter(java.util.Objects::nonNull)
-                .toList());
         Map<Long, List<Long>> tagsByRecipe = tagService.listDictDataIdsByRecipeIds(records.stream().map(RecipeDO::getId).toList());
         Map<Long, String> nicknames = nicknames(records.stream().map(RecipeDO::getCreateBy).toList());
 
         List<RecipeItemRespDTO> items = records.stream().map(r -> new RecipeItemRespDTO(
-                r.getId(), r.getTitle(), r.getCoverFileId() == null ? null : coverUrls.get(r.getCoverFileId()),
+                r.getId(), r.getTitle(), r.getCoverFileId(),
                 r.getSummary(),
                 r.getDefaultServing(), r.getTotalMinutes(), r.getDifficultyId(), r.getCategoryId(),
                 tagsByRecipe.getOrDefault(r.getId(), List.of()), r.getStatus(), r.getPublishTime(),

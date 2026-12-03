@@ -1,5 +1,5 @@
 -- 菜谱模块建表:主表 + 原料 + 工具 + 步骤 + 标签关联,共 5 张
--- 设计依据见 docs/菜谱模块设计.md;与 src/test/resources/schema.sql 的 H2 适配版字段一一对应
+-- 设计依据见 docs/菜谱模块设计.md
 
 CREATE TABLE IF NOT EXISTS recipe (
   id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',

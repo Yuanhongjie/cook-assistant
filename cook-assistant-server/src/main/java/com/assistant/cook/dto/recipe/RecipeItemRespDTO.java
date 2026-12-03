@@ -6,13 +6,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 菜谱列表项响应(分页摘要):不含明细;tags 为标签字典 id 列表。
+ * 菜谱列表项响应(分页摘要):不含明细;tags 为标签字典 id 列表;图片出参一律为文件 id,由前端图片组件加载。
  */
 public record RecipeItemRespDTO(
         Long recipeId,
         String title,
-        @Schema(description = "封面访问 URL,由 file_id 解析,无封面为 null")
-        String coverUrl,
+        @Schema(description = "封面图片文件 id,由前端图片组件按 id 加载,无封面为 null")
+        Long coverFileId,
         String summary,
         Integer defaultServing,
         Integer totalMinutes,

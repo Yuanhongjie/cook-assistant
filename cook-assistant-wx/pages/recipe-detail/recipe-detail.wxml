@@ -1,0 +1,53 @@
+<view class="page">
+  <!-- 封面 -->
+  <view class="cover" style="background: {{cover}};"></view>
+
+  <view class="content">
+    <text class="title">{{title}}</text>
+    <text class="summary">{{summary}}</text>
+
+    <!-- 基本信息 -->
+    <view class="info-bar">
+      <view class="info-item">
+        <text class="info-num">{{serving}}</text>
+        <text class="info-label">人份</text>
+      </view>
+      <view class="info-item">
+        <text class="info-num">{{minutes}}</text>
+        <text class="info-label">分钟</text>
+      </view>
+      <view class="info-item">
+        <text class="info-num">{{difficulty}}</text>
+        <text class="info-label">难度</text>
+      </view>
+    </view>
+
+    <!-- 标签 -->
+    <view class="tags">
+      <text class="tag" wx:for="{{tags}}" wx:key="*this">{{item}}</text>
+    </view>
+
+    <!-- 原料 -->
+    <view class="section">
+      <text class="section-title">原料</text>
+      <view class="ingredient-group" wx:for="{{ingredients}}" wx:for-item="group" wx:key="type">
+        <text class="group-name">{{group.type}}</text>
+        <view class="ingredient-list">
+          <text class="ingredient" wx:for="{{group.items}}" wx:key="*this">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 步骤 -->
+    <view class="section">
+      <text class="section-title">步骤</text>
+      <view class="step" wx:for="{{steps}}" wx:key="no">
+        <view class="step-no">{{item.no}}</view>
+        <view class="step-body">
+          <text class="step-text">{{item.text}}</text>
+          <text class="step-minutes">约 {{item.minutes}} 分钟</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

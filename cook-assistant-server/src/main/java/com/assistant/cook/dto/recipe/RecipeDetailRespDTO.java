@@ -6,13 +6,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 菜谱详情响应:主表全量 + 四组明细;图片字段为服务端生成的访问 URL(存的是 file_id)。
+ * 菜谱详情响应:主表全量 + 四组明细;图片出参一律为文件 id,由前端图片组件加载。
  */
 public record RecipeDetailRespDTO(
         Long recipeId,
         String title,
-        @Schema(description = "封面访问 URL,由 file_id 解析,无封面为 null")
-        String coverUrl,
+        @Schema(description = "封面图片文件 id,由前端图片组件按 id 加载,无封面为 null")
+        Long coverFileId,
         String summary,
         Integer defaultServing,
         Integer totalMinutes,
@@ -38,7 +38,7 @@ public record RecipeDetailRespDTO(
 
     /** 步骤视图 */
     public record StepView(Integer stepNo, String description,
-                           @Schema(description = "步骤图访问 URL,由 imageFileId 解析,查不到或非公开时为 null")
-                           String imageUrl, Integer minutes, String toolName) {
+                           @Schema(description = "步骤图图片文件 id,由前端图片组件按 id 加载,无图为 null")
+                           Long imageFileId, Integer minutes, String toolName) {
     }
 }

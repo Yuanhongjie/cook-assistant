@@ -6,10 +6,12 @@ import com.assistant.cook.common.service.BaseService;
 import com.assistant.cook.common.enums.DownloadTargetTypeEnums;
 import com.assistant.cook.common.enums.FileFormatEnums;
 import com.assistant.cook.common.storage.FileStorage;
+import com.assistant.cook.common.util.ImageDimensionUtils;
 import com.assistant.cook.common.util.FileTypeUtils;
 import com.assistant.cook.common.util.StorageKeyUtils;
 import com.assistant.cook.dto.DownloadTargetDTO;
 import com.assistant.cook.dto.file.FileDownloadDecisionDTO;
+import com.assistant.cook.dto.file.FileInfoRespDTO;
 import com.assistant.cook.dto.file.FileUploadRespDTO;
 import com.assistant.cook.entity.FileMetaDO;
 import com.assistant.cook.enums.FileBizTypeEnums;
@@ -24,11 +26,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /**
  * 文件服务实现:上传按「校验 → 生成对象键 → 写存储 → 落元数据 → 补偿」编排,
@@ -80,6 +77,13 @@ public class FileServiceImpl extends BaseService<FileMetaMapper, FileMetaDO> imp
         meta.setOriginalName(sanitize(file.getOriginalFilename()));
         meta.setContentType(format.contentType());
         meta.setFileSize((long) bytes.length);
+        // 图片头解析宽高写扩展属性:失败不阻断上传,WebP 等不可解析格式静默跳过
+        ImageDimensionUtils.Dimension dimension = ImageDimensionUtils.parse(bytes);
+        if (dimension != null) {
+            meta.setExtraAttributes(ImageDimensionUtils.toJson(dimension));
+        } else if (format.dimensionParseable()) {
+            log.warn("图片宽高解析失败,扩展属性置空: key={}", key);
+        }
         meta.setBizType(biz.code());
         meta.setCreateBy(UserContext.requireUserId());
         try {
@@ -102,25 +106,6 @@ public class FileServiceImpl extends BaseService<FileMetaMapper, FileMetaDO> imp
     }
 
     @Override
-    public String publicUrl(Long fileId) {
-        return toPublicUrl(findById(fileId));
-    }
-
-    @Override
-    public Map<Long, String> publicUrls(Collection<Long> fileIds) {
-        if (fileIds == null || fileIds.isEmpty()) {
-            return Map.of();
-        }
-        Map<Long, FileMetaDO> metaById = mapper.selectBatchIds(fileIds).stream()
-                .collect(Collectors.toMap(FileMetaDO::getId, Function.identity()));
-        Map<Long, String> urls = new LinkedHashMap<>();
-        for (Long fileId : fileIds) {
-            urls.put(fileId, toPublicUrl(metaById.get(fileId)));
-        }
-        return urls;
-    }
-
-    @Override
     public FileDownloadDecisionDTO download(Long fileId) {
         FileMetaDO meta = requireById(fileId, FileErrorCode.FILE_NOT_FOUND);
         if (FileVisibilityEnums.fromValue(meta.getVisibility()) == FileVisibilityEnums.PUBLIC) {
@@ -137,12 +122,13 @@ public class FileServiceImpl extends BaseService<FileMetaMapper, FileMetaDO> imp
                 storage.protectedDownload(meta.getStorageKey()));
     }
 
-    /** 公开文件的直链解析;非公开或行不存在返回 null */
-    private String toPublicUrl(FileMetaDO meta) {
-        if (meta == null || FileVisibilityEnums.fromValue(meta.getVisibility()) != FileVisibilityEnums.PUBLIC) {
-            return null;
-        }
-        return storage.publicUrl(meta.getStorageKey());
+    @Override
+    public FileInfoRespDTO info(Long fileId) {
+        FileMetaDO meta = requireById(fileId, FileErrorCode.FILE_NOT_FOUND);
+        ImageDimensionUtils.Dimension dimension = ImageDimensionUtils.fromJson(meta.getExtraAttributes());
+        return new FileInfoRespDTO(fileId,
+                dimension == null ? null : dimension.width(),
+                dimension == null ? null : dimension.height());
     }
 
     /** 读取上传内容;读取失败与存储写入同属服务端 IO 故障,转 80007 */

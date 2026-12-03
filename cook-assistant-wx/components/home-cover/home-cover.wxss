@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+/* 比例容器:padding-top 由 js 按原图宽高动态设置,缓动过渡避免占位→实图的比例跳变闪动 */
+.cover-box {
+  position: relative;
+  width: 100%;
+  transition: padding-top 0.25s ease-out;
+}
+
+.img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
