@@ -35,12 +35,12 @@ public final class UserContext {
     }
 
     /**
-     * @description 取当前激活角色 id
-     * @return 激活角色 id;未分配角色或无上下文时为 null
+     * @description 取当前激活身份 id
+     * @return 激活身份 id;未分配身份或无上下文时为 null
      */
-    public static Long currentActiveRoleId() {
+    public static Long currentActiveIdentityId() {
         LoginUser user = HOLDER.get();
-        return user == null ? null : user.activeRoleId();
+        return user == null ? null : user.activeIdentityId();
     }
 
     public static void clear() {

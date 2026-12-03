@@ -14,12 +14,11 @@ import java.util.List;
 
 /**
  * 用户服务实现。
+ *
+ * <p>UserDO 经 CreateBaseDO 继承 BaseDO,走 BaseService 获得 Mapper 注入。</p>
  */
 @Service
 public class UserServiceImpl extends BaseService<UserMapper, UserDO> implements UserService {
-
-    /** 微信注册用户的默认昵称,后续用户可在"我的"页自行修改 */
-    private static final String DEFAULT_WECHAT_NICKNAME = "微信用户";
 
     @Override
     public UserDO findById(Long id) {
@@ -37,7 +36,6 @@ public class UserServiceImpl extends BaseService<UserMapper, UserDO> implements 
     @Override
     public UserDO createWechatDefaultUser() {
         UserDO user = new UserDO();
-        user.setNickname(DEFAULT_WECHAT_NICKNAME);
         user.setStatus(CommonStatusConstants.ENABLED);
         mapper.insert(user);
         return user;

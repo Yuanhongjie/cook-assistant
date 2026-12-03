@@ -40,8 +40,8 @@ public class LoginInterceptor implements HandlerInterceptor {
             if (userId == null) {
                 throw new BusinessException(CommonErrorCode.UNAUTHORIZED);
             }
-            Long activeRoleId = claims.get(JwtTokenProvider.CLAIM_ACTIVE_ROLE_ID, Long.class);
-            UserContext.set(new LoginUser(userId, activeRoleId));
+            Long activeIdentityId = claims.get(JwtTokenProvider.CLAIM_ACTIVE_IDENTITY_ID, Long.class);
+            UserContext.set(new LoginUser(userId, activeIdentityId));
             return true;
         } catch (JwtException | IllegalArgumentException e) {
             throw new BusinessException(CommonErrorCode.UNAUTHORIZED);

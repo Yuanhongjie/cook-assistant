@@ -12,8 +12,8 @@ import java.util.Date;
 /**
  * JWT 签发与解析。
  *
- * <p>claims 携带 userId 与 activeRoleId(RBAC 的 Active Role 概念):
- * 多角色用户切换身份时重新签发 token,而非把所有角色权限做并集。</p>
+ * <p>claims 携带 userId 与 activeIdentityId:userId 为恒定身份锚点(业务写操作直接输入),
+ * activeIdentityId 为当前激活身份(权限查库入口);切换身份时重新签发 token。</p>
  */
 @Component
 public class JwtTokenProvider {
@@ -21,8 +21,8 @@ public class JwtTokenProvider {
     /** claim 名:用户 id */
     public static final String CLAIM_USER_ID = "userId";
 
-    /** claim 名:当前激活角色 id */
-    public static final String CLAIM_ACTIVE_ROLE_ID = "activeRoleId";
+    /** claim 名:当前激活身份 id */
+    public static final String CLAIM_ACTIVE_IDENTITY_ID = "activeIdentityId";
 
     private final SecretKey key;
     private final long expireMillis;
@@ -33,16 +33,16 @@ public class JwtTokenProvider {
     }
 
     /**
-     * @description 签发 token,claims 携带 userId 与 activeRoleId
-     * @param userId       用户 id
-     * @param activeRoleId 当前激活角色 id,微信注册未分配角色时可传 null
+     * @description 签发 token,claims 携带 userId 与 activeIdentityId
+     * @param userId           用户 id
+     * @param activeIdentityId 当前激活身份 id,未分配身份时可传 null
      * @return 签名后的 JWT 字符串
      */
-    public String createToken(long userId, Long activeRoleId) {
+    public String createToken(long userId, Long activeIdentityId) {
         Date now = new Date();
         return Jwts.builder()
                 .claim(CLAIM_USER_ID, userId)
-                .claim(CLAIM_ACTIVE_ROLE_ID, activeRoleId)
+                .claim(CLAIM_ACTIVE_IDENTITY_ID, activeIdentityId)
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + expireMillis))
                 .signWith(key)

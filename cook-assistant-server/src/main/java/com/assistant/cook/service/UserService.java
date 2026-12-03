@@ -12,7 +12,7 @@ public interface UserService {
 
     /**
      * @description 按 id 查用户,不做兜底断言
-     * @return 用户;不存在或已逻辑删除时为 null
+     * @return 用户;不存在时为 null(user 表无逻辑删除)
      */
     UserDO findById(Long id);
 
@@ -23,7 +23,7 @@ public interface UserService {
     List<UserDO> findByIds(Collection<Long> ids);
 
     /**
-     * @description 创建微信注册的默认用户:默认昵称、状态正常
+     * @description 创建微信注册的默认用户:状态正常(展示昵称头像由注册模板生成的默认身份承载)
      * @return 已回填主键的用户
      */
     UserDO createWechatDefaultUser();

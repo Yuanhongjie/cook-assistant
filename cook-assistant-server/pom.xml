@@ -99,6 +99,13 @@
       <scope>test</scope>
     </dependency>
 
+    <!-- H2 内存库:仅测试用,@SpringBootTest 上下文启动由 src/test/resources/application.yml 指向它 -->
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>test</scope>
+    </dependency>
+
     <!-- Lombok:编译期生成 getter/setter 等模板代码,IDEA 需开启注解处理 -->
     <dependency>
       <groupId>org.projectlombok</groupId>
