@@ -2,11 +2,14 @@ package com.assistant.cook.service.impl;
 
 import com.assistant.cook.common.constant.CommonStatusConstants;
 import com.assistant.cook.common.exception.BusinessException;
+import com.assistant.cook.common.result.CommonErrorCode;
 import com.assistant.cook.common.service.BaseService;
+import com.assistant.cook.dto.user.info.UserIdentityInfoRespDTO;
 import com.assistant.cook.entity.RoleDO;
 import com.assistant.cook.entity.UserIdentityDO;
 import com.assistant.cook.errorcode.UserErrorCode;
 import com.assistant.cook.mapper.UserIdentityMapper;
+import com.assistant.cook.service.PermissionService;
 import com.assistant.cook.service.RoleService;
 import com.assistant.cook.service.UserIdentityRoleService;
 import com.assistant.cook.service.UserIdentityService;
@@ -18,12 +21,14 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 用户身份服务实现。
  *
  * <p>UserIdentityDO 继承 BaseDO(有 is_deleted),走 BaseService;
- * 身份-角色授予关系由 {@link UserIdentityRoleService} 承载,本类只做编排,不直接触碰其 Mapper。</p>
+ * 身份-角色授予关系由 {@link UserIdentityRoleService} 承载,本类只做编排,不直接触碰其 Mapper;
+ * 当前身份信息聚合跨权限域,只注入 PermissionService 领域 Service。</p>
  */
 @Slf4j
 @Service
@@ -38,10 +43,13 @@ public class UserIdentityServiceImpl extends BaseService<UserIdentityMapper, Use
 
     private final UserIdentityRoleService userIdentityRoleService;
     private final RoleService roleService;
+    private final PermissionService permissionService;
 
-    public UserIdentityServiceImpl(UserIdentityRoleService userIdentityRoleService, RoleService roleService) {
+    public UserIdentityServiceImpl(UserIdentityRoleService userIdentityRoleService, RoleService roleService,
+                                   PermissionService permissionService) {
         this.userIdentityRoleService = userIdentityRoleService;
         this.roleService = roleService;
+        this.permissionService = permissionService;
     }
 
     @Override
@@ -93,5 +101,28 @@ public class UserIdentityServiceImpl extends BaseService<UserIdentityMapper, Use
             return null;
         }
         return mapNicknameByUserIds(List.of(userId)).get(userId);
+    }
+
+    @Override
+    public UserIdentityInfoRespDTO getActiveIdentityInfo(long userId, Long activeIdentityId) {
+        List<UserIdentityDO> identities = listEnabledByUserId(userId);
+        if (identities.isEmpty()) {
+            log.warn("用户无启用身份,无法聚合身份信息, userId={}", userId);
+            throw new BusinessException(UserErrorCode.IDENTITY_MISSING);
+        }
+        // token 中的激活身份必须仍处于启用状态,否则拒绝服务:
+        // token claim 是激活身份的唯一事实来源,回退别的身份会造成展示身份与后续按 token 鉴权的身份不一致;
+        // 抛 401 交给前端单飞重登——重登会以默认身份重签 token,状态自然收敛
+        UserIdentityDO active = identities.stream()
+                .filter(it -> it.getId().equals(activeIdentityId))
+                .findFirst()
+                .orElse(null);
+        if (active == null) {
+            log.info("token 激活身份不存在或已禁用,要求重新登录, userId={}, tokenIdentityId={}", userId, activeIdentityId);
+            throw new BusinessException(CommonErrorCode.UNAUTHORIZED);
+        }
+        Set<String> permissions = permissionService.listPermissionCodes(active.getId());
+        return new UserIdentityInfoRespDTO(userId, active.getId(), active.getNickname(), active.getAvatarFileId(),
+                identities.size() > 1, permissions);
     }
 }
