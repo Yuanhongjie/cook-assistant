@@ -20,7 +20,10 @@ public enum UserErrorCode implements ErrorCode {
     USER_DISABLED(10004, "账号已被禁用,请联系管理员"),
 
     /** openid 未绑定账户:测试登录传入的 openid 无绑定记录 */
-    OPENID_NOT_BOUND(10005, "openid 未绑定账户,请先完成微信登录注册");
+    OPENID_NOT_BOUND(10005, "openid 未绑定账户,请先完成微信登录注册"),
+
+    /** 用户无启用身份:正常注册流程必有默认身份,出现即数据异常 */
+    IDENTITY_MISSING(10006, "用户身份信息异常,请重新登录");
 
     private final int code;
     private final String message;

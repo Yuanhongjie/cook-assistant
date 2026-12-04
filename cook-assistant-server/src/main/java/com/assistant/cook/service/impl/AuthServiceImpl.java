@@ -63,8 +63,9 @@ public class AuthServiceImpl implements AuthService {
         }
         List<UserIdentityDO> identities = userIdentityService.listEnabledByUserId(user.getId());
         if (identities.isEmpty()) {
+            // 正常注册流程必有默认身份,出现即身份数据异常,与微信接口无关,不能用 WECHAT_API_ERROR 误导排障
             log.error("数据异常: 用户无可启用身份, userId={}", user.getId());
-            throw new BusinessException(UserErrorCode.WECHAT_API_ERROR);
+            throw new BusinessException(UserErrorCode.IDENTITY_MISSING);
         }
         UserIdentityDO activeIdentity = identities.get(0);
         userService.touchLastLoginTime(user.getId());
