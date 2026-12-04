@@ -4,7 +4,9 @@ import com.assistant.cook.common.constant.CommonStatusConstants;
 import com.assistant.cook.common.exception.BusinessException;
 import com.assistant.cook.common.result.CommonErrorCode;
 import com.assistant.cook.common.service.BaseService;
-import com.assistant.cook.dto.user.info.UserIdentityInfoRespDTO;
+import com.assistant.cook.dto.user.identity.UserIdentityInfoRespDTO;
+import com.assistant.cook.dto.user.identity.UserIdentityListRespDTO;
+import com.assistant.cook.dto.user.identity.UserIdentityViewDTO;
 import com.assistant.cook.entity.RoleDO;
 import com.assistant.cook.entity.UserIdentityDO;
 import com.assistant.cook.errorcode.UserErrorCode;
@@ -105,14 +107,39 @@ public class UserIdentityServiceImpl extends BaseService<UserIdentityMapper, Use
 
     @Override
     public UserIdentityInfoRespDTO getActiveIdentityInfo(long userId, Long activeIdentityId) {
+        List<UserIdentityDO> identities = requireEnabledIdentities(userId);
+        UserIdentityDO active = requireActiveIdentity(userId, activeIdentityId, identities);
+        Set<String> permissions = permissionService.listPermissionCodes(active.getId());
+        return new UserIdentityInfoRespDTO(userId, active.getId(), active.getNickname(), active.getAvatarFileId(),
+                identities.size() > 1, permissions);
+    }
+
+    @Override
+    public UserIdentityListRespDTO listUserIdentities(long userId, Long activeIdentityId) {
+        List<UserIdentityDO> identities = requireEnabledIdentities(userId);
+        UserIdentityDO active = requireActiveIdentity(userId, activeIdentityId, identities);
+        List<UserIdentityViewDTO> views = identities.stream()
+                .map(it -> new UserIdentityViewDTO(it.getId(), it.getNickname(), it.getAvatarFileId()))
+                .toList();
+        return new UserIdentityListRespDTO(active.getId(), views);
+    }
+
+    /** 查启用身份并断言非空:正常注册流程必有默认身份,出现即数据异常 */
+    private List<UserIdentityDO> requireEnabledIdentities(long userId) {
         List<UserIdentityDO> identities = listEnabledByUserId(userId);
         if (identities.isEmpty()) {
             log.warn("用户无启用身份,无法聚合身份信息, userId={}", userId);
             throw new BusinessException(UserErrorCode.IDENTITY_MISSING);
         }
-        // token 中的激活身份必须仍处于启用状态,否则拒绝服务:
-        // token claim 是激活身份的唯一事实来源,回退别的身份会造成展示身份与后续按 token 鉴权的身份不一致;
-        // 抛 401 交给前端单飞重登——重登会以默认身份重签 token,状态自然收敛
+        return identities;
+    }
+
+    /**
+     * 断言 token 中的激活身份仍处于启用状态,返回该身份:
+     * token claim 是激活身份的唯一事实来源,回退别的身份会造成展示身份与后续按 token 鉴权的身份不一致;
+     * 抛 401 交给前端单飞重登——重登会以默认身份重签 token,状态自然收敛
+     */
+    private UserIdentityDO requireActiveIdentity(long userId, Long activeIdentityId, List<UserIdentityDO> identities) {
         UserIdentityDO active = identities.stream()
                 .filter(it -> it.getId().equals(activeIdentityId))
                 .findFirst()
@@ -121,8 +148,6 @@ public class UserIdentityServiceImpl extends BaseService<UserIdentityMapper, Use
             log.info("token 激活身份不存在或已禁用,要求重新登录, userId={}, tokenIdentityId={}", userId, activeIdentityId);
             throw new BusinessException(CommonErrorCode.UNAUTHORIZED);
         }
-        Set<String> permissions = permissionService.listPermissionCodes(active.getId());
-        return new UserIdentityInfoRespDTO(userId, active.getId(), active.getNickname(), active.getAvatarFileId(),
-                identities.size() > 1, permissions);
+        return active;
     }
 }

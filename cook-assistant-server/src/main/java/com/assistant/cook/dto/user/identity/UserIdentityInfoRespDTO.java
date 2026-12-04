@@ -1,4 +1,4 @@
-package com.assistant.cook.dto.user.info;
+package com.assistant.cook.dto.user.identity;
 
 import java.util.Set;
 

@@ -23,7 +23,10 @@ public enum UserErrorCode implements ErrorCode {
     OPENID_NOT_BOUND(10005, "openid 未绑定账户,请先完成微信登录注册"),
 
     /** 用户无启用身份:正常注册流程必有默认身份,出现即数据异常 */
-    IDENTITY_MISSING(10006, "用户身份信息异常,请重新登录");
+    IDENTITY_MISSING(10006, "用户身份信息异常,请重新登录"),
+
+    /** 切换身份目标不可用:身份不存在、不属于本人或已禁用 */
+    IDENTITY_SWITCH_INVALID(10007, "目标身份不可用,请刷新后重试");
 
     private final int code;
     private final String message;

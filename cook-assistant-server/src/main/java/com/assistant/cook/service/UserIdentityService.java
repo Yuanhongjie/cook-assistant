@@ -1,6 +1,8 @@
 package com.assistant.cook.service;
 
-import com.assistant.cook.dto.user.info.UserIdentityInfoRespDTO;
+import com.assistant.cook.common.exception.BusinessException;
+import com.assistant.cook.dto.user.identity.UserIdentityInfoRespDTO;
+import com.assistant.cook.dto.user.identity.UserIdentityListRespDTO;
 import com.assistant.cook.entity.UserIdentityDO;
 
 import java.util.Collection;
@@ -48,4 +50,15 @@ public interface UserIdentityService {
      * 用户无任何启用身份(10006),属数据异常,重登无法恢复
      */
     UserIdentityInfoRespDTO getActiveIdentityInfo(long userId, Long activeIdentityId);
+
+    /**
+     * @description 聚合可切换身份列表与 token 中的当前激活身份 id,供切换身份页按需拉取(GET /user/identities);
+     * 切换动作接口后续提供,切换成功 = 后端重签 token
+     * @param userId 当前登录用户 id,来自 token 解析
+     * @param activeIdentityId token 中的激活身份 id;须仍处于启用状态,失效视同登录态失效
+     * @return 当前激活身份 id + 启用身份列表
+     * @throws BusinessException 激活身份为 null、不存在或已被禁用(401),登录态失效,前端单飞重登后重签 token;
+     * 用户无任何启用身份(10006),属数据异常,重登无法恢复
+     */
+    UserIdentityListRespDTO listUserIdentities(long userId, Long activeIdentityId);
 }

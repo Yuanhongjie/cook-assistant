@@ -69,14 +69,37 @@ public class AuthServiceImpl implements AuthService {
         }
         UserIdentityDO activeIdentity = identities.get(0);
         userService.touchLastLoginTime(user.getId());
-        // 签发登录凭证:claims 携带 userId(恒定身份锚点,业务写操作直接输入)
-        // 与 activeIdentityId(当前激活身份,鉴权时按它查权限;切换身份 = 重签 token)
-        String token = jwtTokenProvider.createToken(user.getId(), activeIdentity.getId());
-        // 日志不落完整 token(凭证可重放,属敏感信息),仅记录尾段摘要与长度,便于联调对账
+        return issueToken(user.getId(), activeIdentity.getId(), "登录", activeIdentity.getNickname());
+    }
+
+    @Override
+    public LoginRespDTO switchIdentity(long userId, Long targetIdentityId) {
+        // 防越权核心校验:目标身份必须属于本人且处于启用状态(切别人的身份 = 以别人的权限操作)
+        boolean switchable = userIdentityService.listEnabledByUserId(userId).stream()
+                .anyMatch(it -> it.getId().equals(targetIdentityId));
+        if (!switchable) {
+            log.warn("切换身份被拒:目标身份不存在、非本人或已禁用, userId={}, targetIdentityId={}",
+                    userId, targetIdentityId);
+            throw new BusinessException(UserErrorCode.IDENTITY_SWITCH_INVALID);
+        }
+        return issueToken(userId, targetIdentityId, "切换身份", null);
+    }
+
+    /**
+     * 签发登录凭证:claims 携带 userId(恒定身份锚点,业务写操作直接输入)
+     * 与 activeIdentityId(当前激活身份,鉴权时按它查权限;切换身份 = 重签 token)。
+     * 日志不落完整 token(凭证可重放,属敏感信息),仅记录尾段摘要与长度,便于联调对账;
+     * 脱敏规则单点收敛在本方法,登录与切换身份共用。
+     *
+     * @param scene    场景名,用于日志区分(登录 / 切换身份)
+     * @param nickname 身份昵称,仅登录场景有值,切换场景传 null
+     */
+    private LoginRespDTO issueToken(long userId, Long identityId, String scene, String nickname) {
+        String token = jwtTokenProvider.createToken(userId, identityId);
         String tokenDigest = "..." + token.substring(Math.max(0, token.length() - 8))
                 + "(len=" + token.length() + ")";
-        log.info("用户登录成功, userId={}, activeIdentityId={}, nickname={}, token={}",
-                user.getId(), activeIdentity.getId(), activeIdentity.getNickname(), tokenDigest);
+        log.info("用户{}成功, userId={}, activeIdentityId={}, nickname={}, token={}",
+                scene, userId, identityId, nickname, tokenDigest);
         return new LoginRespDTO(token);
     }
 

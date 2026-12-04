@@ -18,4 +18,14 @@ function getUserIdentityInfo() {
   return get('/user/info', null, { silent: true })
 }
 
-module.exports = { login, getUserIdentityInfo }
+/** 拉取可切换身份列表(点击"身份切换"入口时调用) */
+function getUserIdentityList() {
+  return get('/user/identities', null, { silent: true })
+}
+
+/** 切换身份:重签 token(data 只含 token,与登录一致);失败自动 toast,无需 silent */
+function switchIdentity(targetIdentityId) {
+  return post('/user/identities/switch', { targetIdentityId })
+}
+
+module.exports = { login, getUserIdentityInfo, getUserIdentityList, switchIdentity }

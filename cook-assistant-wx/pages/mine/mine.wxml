@@ -18,7 +18,7 @@
 
   <!-- 菜单 -->
   <view class="menu">
-    <view class="menu-item" wx:for="{{menu}}" wx:key="id">
+    <view class="menu-item" wx:for="{{menu}}" wx:key="id" bindtap="onMenuTap" data-id="{{item.id}}">
       <text class="menu-icon">{{item.icon}}</text>
       <text class="menu-name">{{item.name}}</text>
       <text class="menu-arrow">›</text>

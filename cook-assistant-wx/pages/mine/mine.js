@@ -1,5 +1,8 @@
 // 我的:昵称取激活身份(store/user 缓存,登录编排拉到后自动同步),其余数据仍为静态占位
 const store = require('../../store/index')
+const authApi = require('../../api/auth')
+const authCache = require('../../store/auth')
+const loginService = require('../../service/login')
 
 /** 静态菜单项 */
 const BASE_MENU = [
@@ -53,6 +56,43 @@ Page({
         : BASE_MENU
     }
     this.setData(patch)
+  },
+
+  // 菜单点击分发:静态项暂无交互,身份切换项拉列表弹选择面板
+  onMenuTap(e) {
+    if (Number(e.currentTarget.dataset.id) !== IDENTITY_SWITCH_MENU.id) return
+    this.goIdentitySwitch()
+  },
+
+  /** 身份切换:拉取身份列表弹面板选择,选中后调切换接口换 token */
+  goIdentitySwitch() {
+    authApi.getUserIdentityList().then(data => {
+      // showActionSheet 最多 6 项,身份数量超过时后续需换成独立页面
+      wx.showActionSheet({
+        itemList: data.identities.map(it => it.nickname),
+        success: res => {
+          const picked = data.identities[res.tapIndex]
+          if (picked.identityId === data.activeIdentityId) {
+            wx.showToast({ title: '当前已在使用该身份', icon: 'none' })
+            return
+          }
+          this.switchIdentity(picked)
+        }
+      })
+    }).catch(() => {})
+  },
+
+  /**
+   * 切换身份闭环:调切换接口拿新 token → 覆盖缓存 → 复用登录步骤 2 重拉身份信息
+   * (新昵称与权限点随 store 订阅自动刷新页面;切换失败由请求封装自动 toast)
+   */
+  switchIdentity(picked) {
+    authApi.switchIdentity(picked.identityId).then(data => {
+      authCache.setToken(data.token)
+      return loginService.fetchUserIdentityInfo()
+    }).then(() => {
+      wx.showToast({ title: '已切换到「' + picked.nickname + '」', icon: 'none' })
+    }).catch(() => {})
   },
 
   // 点菜谱行进详情(与首页卡片同一跳转方式)
