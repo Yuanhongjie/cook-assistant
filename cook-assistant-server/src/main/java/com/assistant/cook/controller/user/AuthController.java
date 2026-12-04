@@ -23,7 +23,7 @@ public class AuthController {
         this.authService = authService;
     }
 
-    @Operation(summary = "微信登录", description = "wx.login() 的 code 换 token、用户信息与角色列表")
+    @Operation(summary = "微信登录", description = "wx.login() 的 code 换 token(响应仅含 token;claims: userId + activeIdentityId)")
     @PostMapping("/login")
     public ApiResponse<LoginRespDTO> login(@Valid @RequestBody LoginReqDTO request) {
         return ApiResponse.ok(authService.loginByWechat(request.code()));
