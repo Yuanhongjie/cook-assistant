@@ -67,15 +67,15 @@ function fetchUserIdentityInfo() {
 let loginPromise = null
 
 /**
- * 完整流程:确保已登录 + 已有用户身份信息,供页面启动时 await
+ * 完整流程:确保已登录,且每次都刷新用户身份信息,供页面启动时 await。
+ * 有 token 也不吃缓存:昵称/头像等可能在别处修改,启动拉一次 /user/info
+ * 保证拿到的是最新资料(拉取失败保留旧缓存,页面降级显示旧值)
  * @returns {Promise<{token: string, userIdentityInfo: Object}>}
  */
 function ensureLoggedIn() {
   const token = authCache.getToken()
   if (token) {
-    const cached = userStore.state().userIdentityInfo
-    if (cached) return Promise.resolve({ token, userIdentityInfo: cached })
-    // 有 token 无资料:只补步骤 2
+    // 有 token:每次启动都刷新身份信息,不用本地缓存短路
     return fetchUserIdentityInfo().then(userIdentityInfo => ({ token, userIdentityInfo }))
   }
   // 单飞:并发调用复用同一次登录,避免多个 401 同时触发多个 wx.login + /auth/login
