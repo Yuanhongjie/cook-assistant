@@ -6,6 +6,7 @@
         r.id AS recipeId, r.title AS title, r.cover_file_id AS coverFileId, r.summary AS summary,
         r.default_serving AS defaultServing, r.total_minutes AS totalMinutes,
         r.difficulty_id AS difficultyId, r.category_id AS categoryId,
+        NULL AS tags,
         r.status AS status, r.publish_time AS publishTime,
         ui.nickname AS authorNickname
     </sql>
@@ -15,6 +16,7 @@
     </sql>
 
     <select id="selectPublishedPage" resultType="com.assistant.cook.dto.recipe.RecipeItemRespDTO">
+        SELECT
         <include refid="itemColumns"/>
         <include refid="itemFrom"/>
         <where>
@@ -34,6 +36,7 @@
     </select>
 
     <select id="selectMyPage" resultType="com.assistant.cook.dto.recipe.RecipeItemRespDTO">
+        SELECT
         <include refid="itemColumns"/>
         <include refid="itemFrom"/>
         <where>
