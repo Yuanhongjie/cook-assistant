@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.assistant.cook.mapper.RecipeMapper">
+
+    <sql id="itemColumns">
+        r.id AS recipeId, r.title AS title, r.cover_file_id AS coverFileId, r.summary AS summary,
+        r.default_serving AS defaultServing, r.total_minutes AS totalMinutes,
+        r.difficulty_id AS difficultyId, r.category_id AS categoryId,
+        r.status AS status, r.publish_time AS publishTime,
+        ui.nickname AS authorNickname
+    </sql>
+    <sql id="itemFrom">
+        FROM recipe r
+        LEFT JOIN user_identity ui ON ui.id = r.create_by AND ui.status = 1
+    </sql>
+
+    <select id="selectPublishedPage" resultType="com.assistant.cook.dto.recipe.RecipeItemRespDTO">
+        <include refid="itemColumns"/>
+        <include refid="itemFrom"/>
+        <where>
+            r.is_deleted = 0
+            AND r.status = #{status}
+            <if test="categoryId != null">
+                AND r.category_id = #{categoryId}
+            </if>
+            <if test="difficultyId != null">
+                AND r.difficulty_id = #{difficultyId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND r.title LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
+        ORDER BY r.publish_time DESC
+    </select>
+
+    <select id="selectMyPage" resultType="com.assistant.cook.dto.recipe.RecipeItemRespDTO">
+        <include refid="itemColumns"/>
+        <include refid="itemFrom"/>
+        <where>
+            r.is_deleted = 0
+            AND r.create_by = #{identityId}
+            <if test="status != null">
+                AND r.status = #{status}
+            </if>
+        </where>
+        ORDER BY r.update_time DESC
+    </select>
+</mapper>

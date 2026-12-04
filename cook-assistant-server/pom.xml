@@ -79,6 +79,13 @@
       <version>${springdoc.version}</version>
     </dependency>
 
+    <!-- Hutool 工具库:字符串(StrUtil)/集合(CollUtil)等现成工具,避免业务类私有重复实现;Spring parent 不托管其版本,pom 显式声明 -->
+    <dependency>
+      <groupId>cn.hutool</groupId>
+      <artifactId>hutool-all</artifactId>
+      <version>5.8.48</version>
+    </dependency>
+
     <!-- MyBatis-Plus(boot3 专用 starter,含单表 CRUD/逻辑删除/分页能力) -->
     <dependency>
       <groupId>com.baomidou</groupId>

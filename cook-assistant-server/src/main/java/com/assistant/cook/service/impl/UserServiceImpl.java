@@ -1,7 +1,7 @@
 package com.assistant.cook.service.impl;
 
 import com.assistant.cook.common.constant.CommonStatusConstants;
-import com.assistant.cook.common.service.BaseService;
+import com.assistant.cook.common.service.BaseServiceImpl;
 import com.assistant.cook.entity.UserDO;
 import com.assistant.cook.mapper.UserMapper;
 import com.assistant.cook.service.UserService;
@@ -15,14 +15,14 @@ import java.util.List;
 /**
  * 用户服务实现。
  *
- * <p>UserDO 经 CreateBaseDO 继承 BaseDO,走 BaseService 获得 Mapper 注入。</p>
+ * <p>UserDO 经 CreateBaseDO 继承 BaseDO,走 BaseServiceImpl 获得 Mapper 注入。</p>
  */
 @Service
-public class UserServiceImpl extends BaseService<UserMapper, UserDO> implements UserService {
+public class UserServiceImpl extends BaseServiceImpl<UserMapper, UserDO> implements UserService {
 
     @Override
     public UserDO findById(Long id) {
-        return mapper.selectById(id);
+        return baseMapper.selectById(id);
     }
 
     @Override
@@ -30,14 +30,14 @@ public class UserServiceImpl extends BaseService<UserMapper, UserDO> implements 
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
-        return mapper.selectList(new LambdaQueryWrapper<UserDO>().in(UserDO::getId, ids));
+        return baseMapper.selectList(new LambdaQueryWrapper<UserDO>().in(UserDO::getId, ids));
     }
 
     @Override
     public UserDO createWechatDefaultUser() {
         UserDO user = new UserDO();
         user.setStatus(CommonStatusConstants.ENABLED);
-        mapper.insert(user);
+        baseMapper.insert(user);
         return user;
     }
 
@@ -46,6 +46,6 @@ public class UserServiceImpl extends BaseService<UserMapper, UserDO> implements 
         UserDO update = new UserDO();
         update.setId(userId);
         update.setLastLoginTime(LocalDateTime.now());
-        mapper.updateById(update);
+        baseMapper.updateById(update);
     }
 }

@@ -20,8 +20,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * 文件服务纯单测:仅覆盖不依赖登录态与存储 IO 的元信息查询逻辑。
- * mapper 为泛型基类字段注入,不便走构造替换,按测试侧反射注入 Mockito 打桩
- * (生产侧不增设测试专用构造器,见 00 §3.7);上传 / 下载含存储 IO 与登录态语义,
+ * baseMapper 为泛型基类字段注入,不便走构造替换,按测试侧反射注入 Mockito 打桩
+ * (生产侧不增设测试专用构造器);上传 / 下载含存储 IO 与登录态语义,
  * 归真实环境验证,不在单测覆盖。
  */
 class FileServiceImplTest {
@@ -34,7 +34,7 @@ class FileServiceImplTest {
     void setUp() {
         mapper = mock(FileMetaMapper.class);
         service = new FileServiceImpl(mock(FileStorage.class), 1024L);
-        ReflectionTestUtils.setField(service, "mapper", mapper);
+        ReflectionTestUtils.setField(service, "baseMapper", mapper);
     }
 
     /** 构造已落库的元数据行,仅设置 info 逻辑关心的字段 */

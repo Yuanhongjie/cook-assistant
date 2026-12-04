@@ -6,7 +6,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 菜谱列表项响应(分页摘要):不含明细;tags 为标签字典 id 列表;图片出参一律为文件 id,由前端图片组件加载。
+ * 菜谱列表项响应(分页摘要):不含明细;图片出参一律为文件 id,由前端图片组件加载。
+ * tags 由 service 按菜谱 id 批量组装后经 {@link #withTags(List)} 回填,SQL 直出时本字段为 null。
  */
 public record RecipeItemRespDTO(
         Long recipeId,
@@ -23,4 +24,14 @@ public record RecipeItemRespDTO(
         Integer status,
         LocalDateTime publishTime,
         String authorNickname) {
+
+    /**
+     * @description 返回仅替换 tags 的副本:record 不可变,标签组装只能以副本替换
+     * @param tags 标签字典 id 列表
+     * @return 替换 tags 后的副本
+     */
+    public RecipeItemRespDTO withTags(List<Long> tags) {
+        return new RecipeItemRespDTO(recipeId, title, coverFileId, summary, defaultServing,
+                totalMinutes, difficultyId, categoryId, tags, status, publishTime, authorNickname);
+    }
 }

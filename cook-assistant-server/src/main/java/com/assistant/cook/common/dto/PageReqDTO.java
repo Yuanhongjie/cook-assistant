@@ -1,7 +1,7 @@
 package com.assistant.cook.common.dto;
 
 /**
- * 公共分页查询入参(common/dto,按 00 §1.2「公共字段用组合、不用基类继承」落地):
+ * 公共分页查询入参(common/dto):
  * 各模块分页接口以方法参数或内嵌组件复用,页码 / 页大小默认值与边界在此统一收敛。
  *
  * <p>缺省:pageNum=1、pageSize=10;边界:pageNum≥1,1≤pageSize≤50。</p>

@@ -1,7 +1,7 @@
 package com.assistant.cook.service.impl;
 
 import com.assistant.cook.common.exception.BusinessException;
-import com.assistant.cook.common.service.BaseService;
+import com.assistant.cook.common.service.BaseServiceImpl;
 import com.assistant.cook.entity.UserWechatDO;
 import com.assistant.cook.errorcode.UserErrorCode;
 import com.assistant.cook.mapper.UserWechatMapper;
@@ -16,11 +16,11 @@ import org.springframework.stereotype.Service;
  */
 @Slf4j
 @Service
-public class UserWechatServiceImpl extends BaseService<UserWechatMapper, UserWechatDO> implements UserWechatService {
+public class UserWechatServiceImpl extends BaseServiceImpl<UserWechatMapper, UserWechatDO> implements UserWechatService {
 
     @Override
     public UserWechatDO findBinding(String appid, String openid) {
-        return mapper.selectOne(Wrappers.<UserWechatDO>lambdaQuery()
+        return baseMapper.selectOne(Wrappers.<UserWechatDO>lambdaQuery()
                 .eq(UserWechatDO::getAppid, appid)
                 .eq(UserWechatDO::getOpenid, openid));
     }
@@ -33,7 +33,7 @@ public class UserWechatServiceImpl extends BaseService<UserWechatMapper, UserWec
         binding.setOpenid(openid);
         binding.setUnionid(unionid);
         try {
-            mapper.insert(binding);
+            baseMapper.insert(binding);
             return binding;
         } catch (DuplicateKeyException e) {
             // 并发首登同一 openid 撞 (appid, openid) 唯一键:放弃本次插入,改用并发方创建的绑定

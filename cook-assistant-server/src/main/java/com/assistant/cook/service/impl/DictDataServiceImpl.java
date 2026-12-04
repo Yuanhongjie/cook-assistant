@@ -1,6 +1,6 @@
 package com.assistant.cook.service.impl;
 
-import com.assistant.cook.common.service.BaseService;
+import com.assistant.cook.common.service.BaseServiceImpl;
 import com.assistant.cook.common.constant.CommonStatusConstants;
 import com.assistant.cook.util.CodeUtils;
 import com.assistant.cook.dto.dict.DictDataRespDTO;
@@ -23,7 +23,7 @@ import java.util.Map;
  * 单遍挂载、无循环遍历,无死循环风险。
  */
 @Service
-public class DictDataServiceImpl extends BaseService<DictDataMapper, DictDataDO> implements DictDataService {
+public class DictDataServiceImpl extends BaseServiceImpl<DictDataMapper, DictDataDO> implements DictDataService {
 
     /** parent_id 为该值表示根节点 */
     private static final long ROOT_PARENT_ID = 0L;
@@ -55,7 +55,7 @@ public class DictDataServiceImpl extends BaseService<DictDataMapper, DictDataDO>
      * @return 启用项列表,按 sort、id 升序(即同层序)
      */
     private List<DictDataDO> loadEnabledItems(Long typeId) {
-        return mapper.selectList(new LambdaQueryWrapper<DictDataDO>()
+        return baseMapper.selectList(new LambdaQueryWrapper<DictDataDO>()
                 .eq(DictDataDO::getDictTypeId, typeId)
                 .eq(DictDataDO::getStatus, CommonStatusConstants.ENABLED)
                 .orderByAsc(DictDataDO::getSort)

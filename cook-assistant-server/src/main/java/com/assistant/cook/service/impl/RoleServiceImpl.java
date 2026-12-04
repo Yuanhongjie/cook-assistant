@@ -1,6 +1,6 @@
 package com.assistant.cook.service.impl;
 
-import com.assistant.cook.common.service.BaseService;
+import com.assistant.cook.common.service.BaseServiceImpl;
 import com.assistant.cook.entity.RoleDO;
 import com.assistant.cook.mapper.RoleMapper;
 import com.assistant.cook.service.RoleService;
@@ -13,14 +13,14 @@ import java.util.List;
 /**
  * 角色服务实现。
  *
- * <p>RoleDO 经 CreateBaseDO 继承 BaseDO,走 BaseService 获得 Mapper 注入。</p>
+ * <p>RoleDO 经 CreateBaseDO 继承 BaseDO,走 BaseServiceImpl 获得 Mapper 注入。</p>
  */
 @Service
-public class RoleServiceImpl extends BaseService<RoleMapper, RoleDO> implements RoleService {
+public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, RoleDO> implements RoleService {
 
     @Override
     public RoleDO findByCode(String code) {
-        return mapper.selectOne(Wrappers.<RoleDO>lambdaQuery()
+        return baseMapper.selectOne(Wrappers.<RoleDO>lambdaQuery()
                 .eq(RoleDO::getCode, code));
     }
 
@@ -29,6 +29,6 @@ public class RoleServiceImpl extends BaseService<RoleMapper, RoleDO> implements 
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
-        return mapper.selectBatchIds(ids);
+        return baseMapper.selectBatchIds(ids);
     }
 }

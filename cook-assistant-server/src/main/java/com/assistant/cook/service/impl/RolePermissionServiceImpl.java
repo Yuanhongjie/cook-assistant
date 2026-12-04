@@ -1,6 +1,6 @@
 package com.assistant.cook.service.impl;
 
-import com.assistant.cook.common.service.BaseService;
+import com.assistant.cook.common.service.BaseServiceImpl;
 import com.assistant.cook.entity.RolePermissionDO;
 import com.assistant.cook.mapper.RolePermissionMapper;
 import com.assistant.cook.service.RolePermissionService;
@@ -13,10 +13,10 @@ import java.util.List;
 /**
  * 角色-权限授予服务实现。
  *
- * <p>RolePermissionDO 经 CreateBaseDO 继承 BaseDO,走 BaseService 获得 Mapper 注入。</p>
+ * <p>RolePermissionDO 经 CreateBaseDO 继承 BaseDO,走 BaseServiceImpl 获得 Mapper 注入。</p>
  */
 @Service
-public class RolePermissionServiceImpl extends BaseService<RolePermissionMapper, RolePermissionDO>
+public class RolePermissionServiceImpl extends BaseServiceImpl<RolePermissionMapper, RolePermissionDO>
         implements RolePermissionService {
 
     @Override
@@ -24,7 +24,7 @@ public class RolePermissionServiceImpl extends BaseService<RolePermissionMapper,
         if (roleIds == null || roleIds.isEmpty()) {
             return List.of();
         }
-        return mapper.selectList(Wrappers.<RolePermissionDO>lambdaQuery()
+        return baseMapper.selectList(Wrappers.<RolePermissionDO>lambdaQuery()
                         .in(RolePermissionDO::getRoleId, roleIds))
                 .stream().map(RolePermissionDO::getPermissionId).distinct().toList();
     }

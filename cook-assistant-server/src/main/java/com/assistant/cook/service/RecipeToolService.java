@@ -1,7 +1,7 @@
 package com.assistant.cook.service;
 
-import com.assistant.cook.dto.recipe.RecipeSaveReqDTO;
-import com.assistant.cook.entity.RecipeToolDO;
+import com.assistant.cook.dto.recipe.ToolItemDTO;
+import com.assistant.cook.dto.recipe.ToolViewDTO;
 
 import java.util.List;
 
@@ -11,14 +11,14 @@ import java.util.List;
 public interface RecipeToolService {
 
     /**
-     * @description 读单谱工具,按 sortNo 升序
+     * @description 读单谱工具详情视图,按 sortNo 升序;DO→视图映射在本域内完成,编排层直接可用
      */
-    List<RecipeToolDO> listByRecipe(Long recipeId);
+    List<ToolViewDTO> listByRecipe(Long recipeId);
 
     /**
      * @description 整体覆盖:先逻辑删旧工具再全量插入,序号按列表顺序从 1 生成(须与主表更新同事务)
      */
-    void replaceForRecipe(Long recipeId, List<RecipeSaveReqDTO.ToolItem> items, long userId);
+    void replaceForRecipe(Long recipeId, List<ToolItemDTO> items, long identityId);
 
     /**
      * @description 逻辑删该谱全部工具(@TableLogic 使 delete 实际执行 UPDATE is_deleted = 1)

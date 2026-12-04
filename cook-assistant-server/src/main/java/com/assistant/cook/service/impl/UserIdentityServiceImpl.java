@@ -3,7 +3,7 @@ package com.assistant.cook.service.impl;
 import com.assistant.cook.common.constant.CommonStatusConstants;
 import com.assistant.cook.common.exception.BusinessException;
 import com.assistant.cook.common.result.CommonErrorCode;
-import com.assistant.cook.common.service.BaseService;
+import com.assistant.cook.common.service.BaseServiceImpl;
 import com.assistant.cook.dto.user.identity.UserIdentityInfoRespDTO;
 import com.assistant.cook.dto.user.identity.UserIdentityListRespDTO;
 import com.assistant.cook.dto.user.identity.UserIdentityViewDTO;
@@ -19,22 +19,19 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /**
  * 用户身份服务实现。
  *
- * <p>UserIdentityDO 继承 BaseDO(有 is_deleted),走 BaseService;
+ * <p>UserIdentityDO 继承 BaseDO(有 is_deleted),走 BaseServiceImpl;
  * 身份-角色授予关系由 {@link UserIdentityRoleService} 承载,本类只做编排,不直接触碰其 Mapper;
  * 当前身份信息聚合跨权限域,只注入 PermissionService 领域 Service。</p>
  */
 @Slf4j
 @Service
-public class UserIdentityServiceImpl extends BaseService<UserIdentityMapper, UserIdentityDO>
+public class UserIdentityServiceImpl extends BaseServiceImpl<UserIdentityMapper, UserIdentityDO>
         implements UserIdentityService {
 
     /** 微信注册默认身份昵称,后续用户可在身份管理中自行修改 */
@@ -66,7 +63,7 @@ public class UserIdentityServiceImpl extends BaseService<UserIdentityMapper, Use
         identity.setNickname(DEFAULT_IDENTITY_NICKNAME);
         identity.setStatus(CommonStatusConstants.ENABLED);
         identity.setCreateBy(userId);
-        mapper.insert(identity);
+        baseMapper.insert(identity);
 
         userIdentityRoleService.bind(identity.getId(), role.getId(), userId);
         return identity;
@@ -74,35 +71,22 @@ public class UserIdentityServiceImpl extends BaseService<UserIdentityMapper, Use
 
     @Override
     public List<UserIdentityDO> listEnabledByUserId(Long userId) {
-        return mapper.selectList(Wrappers.<UserIdentityDO>lambdaQuery()
+        return baseMapper.selectList(Wrappers.<UserIdentityDO>lambdaQuery()
                 .eq(UserIdentityDO::getUserId, userId)
                 .eq(UserIdentityDO::getStatus, CommonStatusConstants.ENABLED)
                 .orderByAsc(UserIdentityDO::getId));
     }
 
     @Override
-    public Map<Long, String> mapNicknameByUserIds(Collection<Long> userIds) {
-        if (userIds == null || userIds.isEmpty()) {
-            return Map.of();
-        }
-        // 按 id 升序即按创建先后,每用户首个启用身份即其默认身份
-        List<UserIdentityDO> identities = mapper.selectList(Wrappers.<UserIdentityDO>lambdaQuery()
-                .in(UserIdentityDO::getUserId, userIds)
-                .eq(UserIdentityDO::getStatus, CommonStatusConstants.ENABLED)
-                .orderByAsc(UserIdentityDO::getId));
-        Map<Long, String> nicknames = new LinkedHashMap<>();
-        for (UserIdentityDO identity : identities) {
-            nicknames.putIfAbsent(identity.getUserId(), identity.getNickname());
-        }
-        return nicknames;
-    }
-
-    @Override
-    public String nicknameOf(Long userId) {
-        if (userId == null) {
+    public String nicknameByIdentityId(Long identityId) {
+        if (identityId == null) {
             return null;
         }
-        return mapNicknameByUserIds(List.of(userId)).get(userId);
+        // 操作留痕 create_by 挂身份 id,昵称按身份直查;禁用身份不留名
+        UserIdentityDO identity = baseMapper.selectOne(Wrappers.<UserIdentityDO>lambdaQuery()
+                .eq(UserIdentityDO::getId, identityId)
+                .eq(UserIdentityDO::getStatus, CommonStatusConstants.ENABLED));
+        return identity == null ? null : identity.getNickname();
     }
 
     @Override

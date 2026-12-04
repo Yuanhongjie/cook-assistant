@@ -1,7 +1,8 @@
 package com.assistant.cook.service.impl;
 
-import com.assistant.cook.common.service.BaseService;
-import com.assistant.cook.dto.recipe.RecipeSaveReqDTO;
+import com.assistant.cook.common.service.BaseServiceImpl;
+import com.assistant.cook.dto.recipe.StepItemDTO;
+import com.assistant.cook.dto.recipe.StepViewDTO;
 import com.assistant.cook.entity.RecipeStepDO;
 import com.assistant.cook.mapper.RecipeStepMapper;
 import com.assistant.cook.service.RecipeStepService;
@@ -14,22 +15,26 @@ import java.util.List;
  * 菜谱步骤服务实现:RecipeStepMapper 的读写口径(排序 / stepNo 生成 / 逻辑删)唯一归口。
  */
 @Service
-public class RecipeStepServiceImpl extends BaseService<RecipeStepMapper, RecipeStepDO>
+public class RecipeStepServiceImpl extends BaseServiceImpl<RecipeStepMapper, RecipeStepDO>
         implements RecipeStepService {
 
     @Override
-    public List<RecipeStepDO> listByRecipe(Long recipeId) {
-        return mapper.selectList(new LambdaQueryWrapper<RecipeStepDO>()
-                .eq(RecipeStepDO::getRecipeId, recipeId)
-                .orderByAsc(RecipeStepDO::getStepNo));
+    public List<StepViewDTO> listByRecipe(Long recipeId) {
+        return baseMapper.selectList(new LambdaQueryWrapper<RecipeStepDO>()
+                        .eq(RecipeStepDO::getRecipeId, recipeId)
+                        .orderByAsc(RecipeStepDO::getStepNo))
+                .stream()
+                .map(row -> new StepViewDTO(row.getStepNo(), row.getDescription(),
+                        row.getImageFileId(), row.getMinutes(), row.getToolName()))
+                .toList();
     }
 
     @Override
-    public void replaceForRecipe(Long recipeId, List<RecipeSaveReqDTO.StepItem> items, long userId) {
+    public void replaceForRecipe(Long recipeId, List<StepItemDTO> items, long identityId) {
         deleteByRecipe(recipeId);
-        List<RecipeSaveReqDTO.StepItem> rows = items == null ? List.of() : items;
+        List<StepItemDTO> rows = items == null ? List.of() : items;
         for (int i = 0; i < rows.size(); i++) {
-            RecipeSaveReqDTO.StepItem item = rows.get(i);
+            StepItemDTO item = rows.get(i);
             RecipeStepDO row = new RecipeStepDO();
             row.setRecipeId(recipeId);
             row.setStepNo(i + 1);
@@ -37,21 +42,21 @@ public class RecipeStepServiceImpl extends BaseService<RecipeStepMapper, RecipeS
             row.setImageFileId(item.imageFileId());
             row.setMinutes(item.minutes());
             row.setToolName(item.toolName());
-            row.setCreateBy(userId);
-            row.setUpdateBy(userId);
-            mapper.insert(row);
+            row.setCreateBy(identityId);
+            row.setUpdateBy(identityId);
+            baseMapper.insert(row);
         }
     }
 
     @Override
     public void deleteByRecipe(Long recipeId) {
-        mapper.delete(new LambdaQueryWrapper<RecipeStepDO>()
+        baseMapper.delete(new LambdaQueryWrapper<RecipeStepDO>()
                 .eq(RecipeStepDO::getRecipeId, recipeId));
     }
 
     @Override
     public long countByRecipe(Long recipeId) {
-        return mapper.selectCount(new LambdaQueryWrapper<RecipeStepDO>()
+        return baseMapper.selectCount(new LambdaQueryWrapper<RecipeStepDO>()
                 .eq(RecipeStepDO::getRecipeId, recipeId));
     }
 }

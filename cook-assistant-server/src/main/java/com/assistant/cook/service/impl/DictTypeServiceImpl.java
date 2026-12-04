@@ -1,6 +1,6 @@
 package com.assistant.cook.service.impl;
 
-import com.assistant.cook.common.service.BaseService;
+import com.assistant.cook.common.service.BaseServiceImpl;
 import com.assistant.cook.common.exception.BusinessException;
 import com.assistant.cook.common.constant.CommonStatusConstants;
 import com.assistant.cook.errorcode.DictErrorCode;
@@ -14,14 +14,14 @@ import org.springframework.stereotype.Service;
  * 字典类型服务实现。
  */
 @Service
-public class DictTypeServiceImpl extends BaseService<DictTypeMapper, DictTypeDO> implements DictTypeService {
+public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTypeDO> implements DictTypeService {
 
     @Override
     public DictTypeDO findEnabledByCode(String typeCode) {
         if (typeCode == null || typeCode.isBlank()) {
             return null;
         }
-        DictTypeDO type = mapper.selectOne(new LambdaQueryWrapper<DictTypeDO>()
+        DictTypeDO type = baseMapper.selectOne(new LambdaQueryWrapper<DictTypeDO>()
                 .eq(DictTypeDO::getCode, typeCode));
         return type == null || type.getStatus() == null || type.getStatus() != CommonStatusConstants.ENABLED ? null : type;
     }

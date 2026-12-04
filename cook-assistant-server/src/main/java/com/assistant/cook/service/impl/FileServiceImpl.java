@@ -2,7 +2,7 @@ package com.assistant.cook.service.impl;
 
 import com.assistant.cook.common.auth.UserContext;
 import com.assistant.cook.common.exception.BusinessException;
-import com.assistant.cook.common.service.BaseService;
+import com.assistant.cook.common.service.BaseServiceImpl;
 import com.assistant.cook.common.enums.DownloadTargetTypeEnums;
 import com.assistant.cook.common.enums.FileFormatEnums;
 import com.assistant.cook.common.storage.FileStorage;
@@ -36,7 +36,7 @@ import java.io.IOException;
  */
 @Slf4j
 @Service
-public class FileServiceImpl extends BaseService<FileMetaMapper, FileMetaDO> implements FileService {
+public class FileServiceImpl extends BaseServiceImpl<FileMetaMapper, FileMetaDO> implements FileService {
 
     /** 原始文件名落库截断长度,与 file_meta.original_name 列宽一致 */
     private static final int MAX_ORIGINAL_NAME_LENGTH = 255;
@@ -85,10 +85,10 @@ public class FileServiceImpl extends BaseService<FileMetaMapper, FileMetaDO> imp
             log.warn("图片宽高解析失败,扩展属性置空: key={}", key);
         }
         meta.setBizType(biz.code());
-        meta.setCreateBy(UserContext.requireUserId());
-        meta.setUpdateBy(UserContext.requireUserId());
+        meta.setCreateBy(UserContext.requireActiveIdentityId());
+        meta.setUpdateBy(UserContext.requireActiveIdentityId());
         try {
-            mapper.insert(meta);
+            baseMapper.insert(meta);
         } catch (DataAccessException e) {
             // 落库失败则已写对象成孤儿,先补偿删除再对外报错;根因 DataAccessException 需留堆栈供定位
             log.warn("文件元数据落库失败,补偿删除已写对象: key={}, fileId={}", key, meta.getId(), e);
@@ -116,7 +116,7 @@ public class FileServiceImpl extends BaseService<FileMetaMapper, FileMetaDO> imp
         }
         // 私有(含未知可见性脏数据,从严按私有处理)仅上传人可取;无登录上下文视作编程错误,直接抛
         Long ownerId = meta.getCreateBy();
-        if (ownerId == null || ownerId != UserContext.requireUserId()) {
+        if (ownerId == null || ownerId != UserContext.requireActiveIdentityId()) {
             throw new BusinessException(FileErrorCode.FILE_ACCESS_DENIED);
         }
         return new FileDownloadDecisionDTO(meta.getContentType(), meta.getOriginalName(),

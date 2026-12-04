@@ -5,9 +5,7 @@ import com.assistant.cook.dto.user.identity.UserIdentityInfoRespDTO;
 import com.assistant.cook.dto.user.identity.UserIdentityListRespDTO;
 import com.assistant.cook.entity.UserIdentityDO;
 
-import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 用户身份服务:user_identity 单表读写与身份-角色授予,收敛对相关 Mapper 的直接访问;
@@ -29,16 +27,10 @@ public interface UserIdentityService {
     List<UserIdentityDO> listEnabledByUserId(Long userId);
 
     /**
-     * @description 批量取用户展示昵称:取每个用户最早的启用身份昵称
-     * @return userId → 昵称;无启用身份的用户不在 Map 中
+     * @description 取单个身份的展示昵称
+     * @return 昵称;身份不存在或被禁用时为 null
      */
-    Map<Long, String> mapNicknameByUserIds(Collection<Long> userIds);
-
-    /**
-     * @description 取单个用户的展示昵称
-     * @return 昵称;无启用身份时为 null
-     */
-    String nicknameOf(Long userId);
+    String nicknameByIdentityId(Long identityId);
 
     /**
      * @description 聚合当前激活身份的信息(昵称、头像文件 id)、权限点全量、userId 与多身份标志,供 GET /user/info;

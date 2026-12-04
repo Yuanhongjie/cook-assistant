@@ -1,7 +1,7 @@
 package com.assistant.cook.service;
 
-import com.assistant.cook.dto.recipe.RecipeSaveReqDTO;
-import com.assistant.cook.entity.RecipeStepDO;
+import com.assistant.cook.dto.recipe.StepItemDTO;
+import com.assistant.cook.dto.recipe.StepViewDTO;
 
 import java.util.List;
 
@@ -11,14 +11,14 @@ import java.util.List;
 public interface RecipeStepService {
 
     /**
-     * @description 读单谱步骤,按 stepNo 升序
+     * @description 读单谱步骤详情视图,按 stepNo 升序;DO→视图映射在本域内完成,编排层直接可用
      */
-    List<RecipeStepDO> listByRecipe(Long recipeId);
+    List<StepViewDTO> listByRecipe(Long recipeId);
 
     /**
      * @description 整体覆盖:先逻辑删旧步骤再全量插入,stepNo 按列表顺序从 1 生成(须与主表更新同事务)
      */
-    void replaceForRecipe(Long recipeId, List<RecipeSaveReqDTO.StepItem> items, long userId);
+    void replaceForRecipe(Long recipeId, List<StepItemDTO> items, long identityId);
 
     /**
      * @description 逻辑删该谱全部步骤(@TableLogic 使 delete 实际执行 UPDATE is_deleted = 1)

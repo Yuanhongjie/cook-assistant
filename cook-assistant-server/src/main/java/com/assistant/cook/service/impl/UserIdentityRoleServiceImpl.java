@@ -1,6 +1,6 @@
 package com.assistant.cook.service.impl;
 
-import com.assistant.cook.common.service.BaseService;
+import com.assistant.cook.common.service.BaseServiceImpl;
 import com.assistant.cook.entity.UserIdentityRoleDO;
 import com.assistant.cook.mapper.UserIdentityRoleMapper;
 import com.assistant.cook.service.UserIdentityRoleService;
@@ -12,10 +12,10 @@ import java.util.List;
 /**
  * 身份-角色授予服务实现。
  *
- * <p>UserIdentityRoleDO 经 CreateBaseDO 继承 BaseDO,走 BaseService 获得 Mapper 注入。</p>
+ * <p>UserIdentityRoleDO 经 CreateBaseDO 继承 BaseDO,走 BaseServiceImpl 获得 Mapper 注入。</p>
  */
 @Service
-public class UserIdentityRoleServiceImpl extends BaseService<UserIdentityRoleMapper, UserIdentityRoleDO>
+public class UserIdentityRoleServiceImpl extends BaseServiceImpl<UserIdentityRoleMapper, UserIdentityRoleDO>
         implements UserIdentityRoleService {
 
     @Override
@@ -24,12 +24,12 @@ public class UserIdentityRoleServiceImpl extends BaseService<UserIdentityRoleMap
         bind.setIdentityId(identityId);
         bind.setRoleId(roleId);
         bind.setCreateBy(createBy);
-        mapper.insert(bind);
+        baseMapper.insert(bind);
     }
 
     @Override
     public List<Long> listRoleIds(Long identityId) {
-        return mapper.selectList(Wrappers.<UserIdentityRoleDO>lambdaQuery()
+        return baseMapper.selectList(Wrappers.<UserIdentityRoleDO>lambdaQuery()
                         .eq(UserIdentityRoleDO::getIdentityId, identityId))
                 .stream().map(UserIdentityRoleDO::getRoleId).toList();
     }

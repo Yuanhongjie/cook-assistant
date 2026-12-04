@@ -1,7 +1,7 @@
 package com.assistant.cook.service.impl;
 
 import com.assistant.cook.common.constant.CommonStatusConstants;
-import com.assistant.cook.common.service.BaseService;
+import com.assistant.cook.common.service.BaseServiceImpl;
 import com.assistant.cook.entity.PermissionDO;
 import com.assistant.cook.entity.RoleDO;
 import com.assistant.cook.mapper.PermissionMapper;
@@ -19,11 +19,11 @@ import java.util.stream.Collectors;
  * 权限服务实现:v1 直查,按 身份-角色授予 → 启用角色过滤 → 角色-权限授予 → 权限点 四步关联聚合,
  * 只统计启用角色的权限;各单表读写收敛到对应领域 Service。
  *
- * <p>PermissionDO 经 BaseDO 继承,走 BaseService 获得 permission 表 Mapper 注入;
+ * <p>PermissionDO 经 BaseDO 继承,走 BaseServiceImpl 获得 permission 表 Mapper 注入;
  * 跨域读写通过各领域 Service,不注入别人的 Mapper。</p>
  */
 @Service
-public class PermissionServiceImpl extends BaseService<PermissionMapper, PermissionDO> implements PermissionService {
+public class PermissionServiceImpl extends BaseServiceImpl<PermissionMapper, PermissionDO> implements PermissionService {
 
     private final UserIdentityRoleService userIdentityRoleService;
     private final RoleService roleService;
@@ -53,7 +53,7 @@ public class PermissionServiceImpl extends BaseService<PermissionMapper, Permiss
             return Set.of();
         }
         List<Long> permissionIds = rolePermissionService.listPermissionIdsByRoleIds(enabledRoleIds);
-        return mapper.selectBatchIds(permissionIds).stream()
+        return baseMapper.selectBatchIds(permissionIds).stream()
                 .map(PermissionDO::getCode)
                 .collect(Collectors.toUnmodifiableSet());
     }

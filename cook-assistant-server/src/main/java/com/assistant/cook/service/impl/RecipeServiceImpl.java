@@ -1,18 +1,23 @@
 package com.assistant.cook.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import com.assistant.cook.common.exception.BusinessException;
-import com.assistant.cook.common.service.BaseService;
+import com.assistant.cook.common.service.BaseServiceImpl;
 import com.assistant.cook.common.dto.PageReqDTO;
-import com.assistant.cook.dto.recipe.RecipePageReqDTO;
 import com.assistant.cook.common.dto.PageRespDTO;
+import com.assistant.cook.dto.recipe.IngredientItemDTO;
+import com.assistant.cook.dto.recipe.IngredientViewDTO;
 import com.assistant.cook.dto.recipe.RecipeDetailRespDTO;
 import com.assistant.cook.dto.recipe.RecipeItemRespDTO;
+import com.assistant.cook.dto.recipe.RecipePageReqDTO;
 import com.assistant.cook.dto.recipe.RecipeSaveReqDTO;
 import com.assistant.cook.dto.recipe.RecipeStateRespDTO;
+import com.assistant.cook.dto.recipe.StepItemDTO;
+import com.assistant.cook.dto.recipe.StepViewDTO;
+import com.assistant.cook.dto.recipe.ToolItemDTO;
+import com.assistant.cook.dto.recipe.ToolViewDTO;
 import com.assistant.cook.entity.RecipeDO;
-import com.assistant.cook.entity.RecipeIngredientDO;
-import com.assistant.cook.entity.RecipeStepDO;
-import com.assistant.cook.entity.RecipeToolDO;
 import com.assistant.cook.enums.RecipeStatusEnums;
 import com.assistant.cook.errorcode.RecipeErrorCode;
 import com.assistant.cook.mapper.RecipeMapper;
@@ -22,27 +27,22 @@ import com.assistant.cook.service.RecipeTagService;
 import com.assistant.cook.service.RecipeToolService;
 import com.assistant.cook.service.RecipeService;
 import com.assistant.cook.service.UserIdentityService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collection;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /**
  * 菜谱服务实现。
  *
  * <p>实现要点:保存为整体覆盖语义——主表更新 + 四组明细在同一事务内全删全插
- * (逻辑删除走 @TableLogic,mapper.delete 实际为置 is_deleted=1 的 UPDATE);
+ * (逻辑删除走 @TableLogic,baseMapper.delete 实际为置 is_deleted=1 的 UPDATE);
  * 状态与发布时间不由保存接口触碰,只有 publish 方法推进状态机;
  * 图片不存 URL,出参返回文件 id,由前端图片组件加载。</p>
  */
 @Service
-public class RecipeServiceImpl extends BaseService<RecipeMapper, RecipeDO> implements RecipeService {
+public class RecipeServiceImpl extends BaseServiceImpl<RecipeMapper, RecipeDO> implements RecipeService {
 
     /** 单菜谱明细条数上限(防异常 payload,取值见菜谱模块设计) */
     private static final int MAX_INGREDIENTS = 50;
@@ -72,123 +72,116 @@ public class RecipeServiceImpl extends BaseService<RecipeMapper, RecipeDO> imple
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long create(RecipeSaveReqDTO req, long userId) {
+    public Long create(RecipeSaveReqDTO req, long identityId) {
         validateContent(req);
 
         RecipeDO recipe = new RecipeDO();
         applyContent(recipe, req);
         recipe.setStatus(RecipeStatusEnums.DRAFT.getValue());
-        recipe.setCreateBy(userId);
-        recipe.setUpdateBy(userId);
-        mapper.insert(recipe);
+        recipe.setCreateBy(identityId);
+        recipe.setUpdateBy(identityId);
+        baseMapper.insert(recipe);
 
-        ingredientService.replaceForRecipe(recipe.getId(), req.ingredients(), userId);
-        toolService.replaceForRecipe(recipe.getId(), req.tools(), userId);
-        stepService.replaceForRecipe(recipe.getId(), req.steps(), userId);
-        tagService.replaceForRecipe(recipe.getId(), req.tagIds(), userId);
+        ingredientService.replaceForRecipe(recipe.getId(), req.ingredients(), identityId);
+        toolService.replaceForRecipe(recipe.getId(), req.tools(), identityId);
+        stepService.replaceForRecipe(recipe.getId(), req.steps(), identityId);
+        tagService.replaceForRecipe(recipe.getId(), req.tagIds(), identityId);
         return recipe.getId();
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public RecipeStateRespDTO save(Long recipeId, RecipeSaveReqDTO req, long userId) {
+    public RecipeStateRespDTO save(Long recipeId, RecipeSaveReqDTO req, long identityId) {
         validateContent(req);
-        RecipeDO recipe = requireOwned(recipeId, userId);
+        RecipeDO recipe = requireOwned(recipeId, identityId);
 
         // 只更新内容字段:状态与发布时间归 publish 方法管,保存不触碰状态机
         applyContent(recipe, req);
-        recipe.setUpdateBy(userId);
-        mapper.updateById(recipe);
+        recipe.setUpdateBy(identityId);
+        baseMapper.updateById(recipe);
 
-        ingredientService.replaceForRecipe(recipeId, req.ingredients(), userId);
-        toolService.replaceForRecipe(recipeId, req.tools(), userId);
-        stepService.replaceForRecipe(recipeId, req.steps(), userId);
-        tagService.replaceForRecipe(recipeId, req.tagIds(), userId);
+        ingredientService.replaceForRecipe(recipeId, req.ingredients(), identityId);
+        toolService.replaceForRecipe(recipeId, req.tools(), identityId);
+        stepService.replaceForRecipe(recipeId, req.steps(), identityId);
+        tagService.replaceForRecipe(recipeId, req.tagIds(), identityId);
         return new RecipeStateRespDTO(recipeId, recipe.getStatus(), recipe.getPublishTime());
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public RecipeStateRespDTO publish(Long recipeId, long userId) {
-        RecipeDO recipe = requireOwned(recipeId, userId);
+    public RecipeStateRespDTO publish(Long recipeId, long identityId) {
+        RecipeDO recipe = requireOwned(recipeId, identityId);
         if (RecipeStatusEnums.fromValue(recipe.getStatus()) == RecipeStatusEnums.PUBLISHED) {
             throw new BusinessException(RecipeErrorCode.RECIPE_ALREADY_PUBLISHED);
         }
-        if (isBlank(recipe.getTitle())
+        if (StrUtil.isBlank(recipe.getTitle())
                 || ingredientService.countByRecipe(recipeId) < 1
                 || stepService.countByRecipe(recipeId) < 1) {
             throw new BusinessException(RecipeErrorCode.RECIPE_PUBLISH_CONDITION_NOT_MET);
         }
 
         recipe.setStatus(RecipeStatusEnums.PUBLISHED.getValue());
-        recipe.setUpdateBy(userId);
+        recipe.setUpdateBy(identityId);
         if (recipe.getPublishTime() == null) {
             // 发布时间只在首次发布写入,后续编辑不刷新
             recipe.setPublishTime(java.time.LocalDateTime.now());
         }
-        mapper.updateById(recipe);
+        baseMapper.updateById(recipe);
         return new RecipeStateRespDTO(recipeId, recipe.getStatus(), recipe.getPublishTime());
     }
 
     @Override
-    public RecipeDetailRespDTO detail(Long recipeId, long userId) {
+    public RecipeDetailRespDTO detail(Long recipeId, long identityId) {
         RecipeDO recipe = requireById(recipeId, RecipeErrorCode.RECIPE_NOT_FOUND);
         boolean isAuthor = recipe.getCreateBy() != null
-                && recipe.getCreateBy() == userId;
+                && recipe.getCreateBy() == identityId;
         if (!isAuthor
                 && RecipeStatusEnums.fromValue(recipe.getStatus()) != RecipeStatusEnums.PUBLISHED) {
             // 草稿仅作者可见;已发布全员可读
             throw new BusinessException(RecipeErrorCode.RECIPE_ACCESS_DENIED);
         }
 
-        List<RecipeIngredientDO> ingredients = ingredientService.listByRecipe(recipeId);
-        List<RecipeToolDO> tools = toolService.listByRecipe(recipeId);
-        List<RecipeStepDO> steps = stepService.listByRecipe(recipeId);
+        // 明细域出参即详情视图,编排层只聚合不再做 DO 映射
+        List<IngredientViewDTO> ingredients = ingredientService.listByRecipe(recipeId);
+        List<ToolViewDTO> tools = toolService.listByRecipe(recipeId);
+        List<StepViewDTO> steps = stepService.listByRecipe(recipeId);
         List<Long> tagIds = tagService.listDictDataIds(recipeId);
 
-        String nickname = nicknameOf(recipe.getCreateBy());
+        String nickname = userIdentityService.nicknameByIdentityId(recipe.getCreateBy());
         return new RecipeDetailRespDTO(
                 recipe.getId(), recipe.getTitle(),
                 recipe.getCoverFileId(), recipe.getSummary(),
                 recipe.getDefaultServing(), recipe.getTotalMinutes(), recipe.getDifficultyId(),
                 recipe.getCategoryId(), tagIds, recipe.getTips(), recipe.getStatus(), recipe.getPublishTime(),
-                nickname,
-                ingredients.stream().map(i -> new RecipeDetailRespDTO.IngredientView(
-                        i.getName(), i.getAmount(), i.getUnitId(), i.getTypeId())).toList(),
-                tools.stream().map(t -> new RecipeDetailRespDTO.ToolView(t.getToolName())).toList(),
-                steps.stream().map(s -> new RecipeDetailRespDTO.StepView(
-                        s.getStepNo(), s.getDescription(), s.getImageFileId(),
-                        s.getMinutes(), s.getToolName())).toList());
+                nickname, ingredients, tools, steps);
     }
 
     @Override
     public PageRespDTO<RecipeItemRespDTO> pagePublished(RecipePageReqDTO query) {
         PageReqDTO page = query.page();
-        Page<RecipeDO> p = new Page<>(page.pageNum(), page.pageSize());
-        LambdaQueryWrapper<RecipeDO> wrapper = new LambdaQueryWrapper<RecipeDO>()
-                .eq(RecipeDO::getStatus, RecipeStatusEnums.PUBLISHED.getValue())
-                .eq(query.categoryId() != null, RecipeDO::getCategoryId, query.categoryId())
-                .eq(query.difficultyId() != null, RecipeDO::getDifficultyId, query.difficultyId())
-                .like(notBlank(query.keyword()), RecipeDO::getTitle, query.keyword())
-                .orderByDesc(RecipeDO::getPublishTime);
-        return toItemPage(mapper.selectPage(p, wrapper));
+        Page<RecipeItemRespDTO> p = new Page<>(page.pageNum(), page.pageSize());
+        // 查询落 XML(RecipeMapper.selectPublishedPage)直出列表摘要 DTO,标签由标签域批量组装;后续多表扩展(标签过滤等)在此生长
+        Page<RecipeItemRespDTO> result = baseMapper.selectPublishedPage(p,
+                RecipeStatusEnums.PUBLISHED.getValue(),
+                query.categoryId(), query.difficultyId(), query.keyword());
+        result.setRecords(tagService.attachTags(result.getRecords()));
+        return toPageResponse(result);
     }
 
     @Override
-    public PageRespDTO<RecipeItemRespDTO> my(Integer status, PageReqDTO page, long userId) {
-        Page<RecipeDO> p = new Page<>(page.pageNum(), page.pageSize());
-        LambdaQueryWrapper<RecipeDO> wrapper = new LambdaQueryWrapper<RecipeDO>()
-                .eq(RecipeDO::getCreateBy, userId)
-                .eq(status != null, RecipeDO::getStatus, status)
-                .orderByDesc(RecipeDO::getUpdateTime);
-        return toItemPage(mapper.selectPage(p, wrapper));
+    public PageRespDTO<RecipeItemRespDTO> my(Integer status, PageReqDTO page, long identityId) {
+        Page<RecipeItemRespDTO> p = new Page<>(page.pageNum(), page.pageSize());
+        // 列表分页统一直出 DTO(RecipeMapper.selectMyPage),标签由标签域批量组装;筛选扩展在此生长
+        Page<RecipeItemRespDTO> result = baseMapper.selectMyPage(p, identityId, status);
+        result.setRecords(tagService.attachTags(result.getRecords()));
+        return toPageResponse(result);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void delete(Long recipeId, long userId) {
-        requireOwned(recipeId, userId);
-        mapper.deleteById(recipeId);
+    public void delete(Long recipeId, long identityId) {
+        requireOwned(recipeId, identityId);
+        baseMapper.deleteById(recipeId);
         ingredientService.deleteByRecipe(recipeId);
         toolService.deleteByRecipe(recipeId);
         stepService.deleteByRecipe(recipeId);
@@ -199,29 +192,29 @@ public class RecipeServiceImpl extends BaseService<RecipeMapper, RecipeDO> imple
 
     /** 校验内容合法性:标题必填、明细条数与必填字段,违规统一 20002/20006 */
     private void validateContent(RecipeSaveReqDTO req) {
-        if (isBlank(req.title())) {
+        if (StrUtil.isBlank(req.title())) {
             throw new BusinessException(RecipeErrorCode.RECIPE_PARAM_INVALID, "标题不能为空");
         }
-        List<RecipeSaveReqDTO.IngredientItem> ingredients = orEmpty(req.ingredients());
-        List<RecipeSaveReqDTO.ToolItem> tools = orEmpty(req.tools());
-        List<RecipeSaveReqDTO.StepItem> steps = orEmpty(req.steps());
-        List<Long> tagIds = orEmpty(req.tagIds());
+        List<IngredientItemDTO> ingredients = CollUtil.emptyIfNull(req.ingredients());
+        List<ToolItemDTO> tools = CollUtil.emptyIfNull(req.tools());
+        List<StepItemDTO> steps = CollUtil.emptyIfNull(req.steps());
+        List<Long> tagIds = CollUtil.emptyIfNull(req.tagIds());
         if (ingredients.size() > MAX_INGREDIENTS || tools.size() > MAX_TOOLS
                 || steps.size() > MAX_STEPS || tagIds.size() > MAX_TAGS) {
             throw new BusinessException(RecipeErrorCode.RECIPE_DETAIL_LIMIT_EXCEEDED);
         }
-        for (RecipeSaveReqDTO.IngredientItem item : ingredients) {
-            if (isBlank(item.name())) {
+        for (IngredientItemDTO item : ingredients) {
+            if (StrUtil.isBlank(item.name())) {
                 throw new BusinessException(RecipeErrorCode.RECIPE_PARAM_INVALID, "原料名称不能为空");
             }
         }
-        for (RecipeSaveReqDTO.ToolItem item : tools) {
-            if (isBlank(item.toolName())) {
+        for (ToolItemDTO item : tools) {
+            if (StrUtil.isBlank(item.toolName())) {
                 throw new BusinessException(RecipeErrorCode.RECIPE_PARAM_INVALID, "工具名称不能为空");
             }
         }
-        for (RecipeSaveReqDTO.StepItem item : steps) {
-            if (isBlank(item.description())) {
+        for (StepItemDTO item : steps) {
+            if (StrUtil.isBlank(item.description())) {
                 throw new BusinessException(RecipeErrorCode.RECIPE_PARAM_INVALID, "步骤描述不能为空");
             }
         }
@@ -240,53 +233,11 @@ public class RecipeServiceImpl extends BaseService<RecipeMapper, RecipeDO> imple
     }
 
     /** 属主校验:不存在抛 20000,非作者抛 20001 */
-    private RecipeDO requireOwned(Long recipeId, long userId) {
+    private RecipeDO requireOwned(Long recipeId, long identityId) {
         RecipeDO recipe = requireById(recipeId, RecipeErrorCode.RECIPE_NOT_FOUND);
-        if (recipe.getCreateBy() == null || recipe.getCreateBy() != userId) {
+        if (recipe.getCreateBy() == null || recipe.getCreateBy() != identityId) {
             throw new BusinessException(RecipeErrorCode.RECIPE_ACCESS_DENIED);
         }
         return recipe;
-    }
-
-    /** 分页 DO 转列表摘要:批量补标签与作者昵称,避免逐行查询;封面出参为文件 id,不解析 URL */
-    private PageRespDTO<RecipeItemRespDTO> toItemPage(Page<RecipeDO> page) {
-        List<RecipeDO> records = page.getRecords();
-        Map<Long, List<Long>> tagsByRecipe = tagService.listDictDataIdsByRecipeIds(records.stream().map(RecipeDO::getId).toList());
-        Map<Long, String> nicknames = nicknames(records.stream().map(RecipeDO::getCreateBy).toList());
-
-        List<RecipeItemRespDTO> items = records.stream().map(r -> new RecipeItemRespDTO(
-                r.getId(), r.getTitle(), r.getCoverFileId(),
-                r.getSummary(),
-                r.getDefaultServing(), r.getTotalMinutes(), r.getDifficultyId(), r.getCategoryId(),
-                tagsByRecipe.getOrDefault(r.getId(), List.of()), r.getStatus(), r.getPublishTime(),
-                nicknames.get(r.getCreateBy()))).toList();
-        return new PageRespDTO<>(items, page.getTotal(), page.getCurrent(), page.getSize());
-    }
-
-    /** 批量解析作者展示昵称(取作者默认身份昵称);作者无启用身份时映射值为 null */
-    private Map<Long, String> nicknames(Collection<Long> userIds) {
-        List<Long> distinct = userIds.stream().filter(java.util.Objects::nonNull).distinct().toList();
-        if (distinct.isEmpty()) {
-            return Map.of();
-        }
-        return userIdentityService.mapNicknameByUserIds(distinct);
-    }
-
-    private String nicknameOf(Long userId) {
-        return userIdentityService.nicknameOf(userId);
-    }
-
-
-
-    private boolean isBlank(String value) {
-        return value == null || value.isBlank();
-    }
-
-    private boolean notBlank(String value) {
-        return !isBlank(value);
-    }
-
-    private <T> List<T> orEmpty(List<T> list) {
-        return list == null ? List.of() : list;
     }
 }
