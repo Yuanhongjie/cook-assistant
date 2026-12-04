@@ -13,9 +13,9 @@ function login(code) {
   return post('/auth/login', { code }, { silent: true })
 }
 
-/** 拉取当前用户信息(token 由 request 封装自动携带) */
-function getUserInfo() {
+/** 拉取当前用户身份信息(token 由 request 封装自动携带) */
+function getUserIdentityInfo() {
   return get('/user/info', null, { silent: true })
 }
 
-module.exports = { login, getUserInfo }
+module.exports = { login, getUserIdentityInfo }

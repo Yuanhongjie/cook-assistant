@@ -8,9 +8,9 @@
  *
  * 用法(页面示例,路径以 pages/home/ 为例):
  *   const store = require('../../store')
- *   store.get('user').userInfo                       // 读
+ *   store.get('user').userIdentityInfo               // 读
  *   const off = store.subscribe('user', state => {}) // 订阅,返回取消函数
- * 写状态不直接 store.set:调模块 action(如 require('../../store/user').setUserInfo(info)),
+ * 写状态不直接 store.set:调模块 action(如 require('../../store/user').setUserIdentityInfo(info)),
  * 由 action 内部完成派生计算与 storage 同步(见 docs/04-小程序开发规范.md 第 4 节)。
  */
 const modules = {
