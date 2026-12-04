@@ -54,3 +54,4 @@ cook-assistant-wx/project.private.config.json
 cook-assistant-wx/config/env.local.js
 node_modules/
 miniprogram_npm/
+application-local.yml
